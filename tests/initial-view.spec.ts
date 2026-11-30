@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { devices, expect, test } from '@playwright/test';
-import { approvedRun, captureCase, chatSmokeId, loadCaptureCases } from '../evals/capture';
+import { submitAndCapture } from './support/chat';
 import { openACE } from './support/fixtures';
 import { chat, listingUrl, salesUrl } from './support/zillow';
 
@@ -22,19 +22,19 @@ test('Rental Solutions opens with the role picker and primary links', { tag: '@h
   }
 });
 
-test('Guest sends a first chat message and gets a visible reply without an error', { tag: '@happy' }, async ({ page }) => {
-  if (!approvedRun || process.env.ACE_CHAT_SMOKE !== '1') {
-    test.skip(true, 'Use the local interactive test:chat command.');
-    return;
-  }
+test('Guest sends a first chat message and gets a visible reply without an error', { tag: '@happy' }, async ({ page }, info) => {
+  const optedIn = process.env.ACE_RUN_BROWSER_CHAT === '1';
+  test.skip(!optedIn || Boolean(process.env.CI) || info.retry > 0 || info.repeatEachIndex > 0,
+    'One live chat submission requires explicit local opt-in.');
 
-  const scenario = loadCaptureCases(approvedRun).find(item => item.id === chatSmokeId);
-  if (!scenario) {
-    throw new Error('The smoke dataset is missing E17.');
+  const remaining = Number(process.env.ACE_LIVE_SESSIONS_REMAINING);
+  if (!Number.isInteger(remaining) || remaining < 1 || remaining > 50) {
+    throw new Error('Set ACE_LIVE_SESSIONS_REMAINING to the verified remaining budget before opting in.');
   }
 
   test.setTimeout(90_000);
-  await captureCase(page, scenario, 1, approvedRun);
+  await openACE({ page });
+  await submitAndCapture(page, 'Where do I start as a new landlord?');
 });
 
 test('Clicking a primary hero link starts navigation to its URL', { tag: '@critical' }, async ({ page, context }) => {
