@@ -1,9 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
-  testDir: '..',
-  testMatch: ['**/evals/capture.spec.ts', '**/tests/initial-view.spec.ts'],
-  grep: /@live(?:\s|$)/,
+  testDir: '.',
+  testMatch: 'capture.spec.ts',
   workers: 1,
   retries: 0,
   timeout: 180_000,
