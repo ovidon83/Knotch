@@ -1,0 +1,6 @@
+description: Zillow ACE saved response evaluation
+prompts:
+  - "{{ capture }}"
+providers:
+  - echo
+sharing: false

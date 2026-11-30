@@ -1,0 +1,11 @@
+node_modules/
+playwright-report/
+test-results/
+blob-report/
+.env
+.env.*
+.playwright/
+.DS_Store
+
+eval-results/
+.promptfoo/
