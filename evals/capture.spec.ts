@@ -1,7 +1,7 @@
 import { test } from '@playwright/test';
-import { approvedRun, captureCase, chatSmokeId, loadCaptureCases } from './capture';
+import { approvedRun, captureCase, loadCaptureCases } from './capture';
 
-const cases = loadCaptureCases(approvedRun).filter(scenario => scenario.id !== chatSmokeId);
+const cases = loadCaptureCases(approvedRun);
 
 for (const scenario of cases) {
   for (let trial = 1; trial <= scenario.trials; trial++) {

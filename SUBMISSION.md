@@ -12,9 +12,9 @@
 
 | Component | What to test and how |
 |---|---|
-| Initial view | **Happy path (automate now)** · ACE renders with the expected primary links. The approved live smoke checks that a first message gets a visible reply. Verify the Zillow host and iframe manually. **Critical path (automate next)** · Primary links start the expected navigation. Cover iframe failure and fallback, priority browsers and devices, and stable layouts. **General** · Pricing FAQ, empty Send, a mobile usability check, and a basic accessibility scan. **Manual/Later** · Explore copy and layout changes, keyboard navigation, and screen-reader behavior. Expand the device matrix as usage warrants. |
-| Role-based views | **Critical path** · Visitors can switch through all three roles and still use chat. Each role shows the right recommendation and primary action. **Manual/Later** · Explore navigation in and out of role views, focus after changes, and broader device coverage. |
-| ACE Chat | **Happy path (automate now)** · First and subsequent submissions show a readable result. Check key response actions and basic accessibility. **Critical path (automate next)** · Reopen and remove answers, use suggestions and Back, clear history and check the empty state, and cover priority devices. **Manual/Later** · Explore failed requests and recovery, long sidebar scrolling, screen-reader announcements, and unusual response layouts. **Evals** · Happy path covers grounded answers and usable presentation. Critical path covers messy or ambiguous intent, false fallbacks, context, repeatability, privacy, and compliance. General coverage adds brand voice, competitor and off-topic questions, layouts that bury guidance, and resistance to instruction overrides. |
+| Initial view | **Happy** · ACE renders with the expected primary links. Verify the Zillow host and iframe manually. **Critical** · Primary links navigate correctly. Visitors can reach core controls on mobile. **General** · Pricing FAQ, baseline accessibility scan, and keyboard access to the role picker. **Manual/Later** · Check focus, screen-reader behavior, and wider device coverage. |
+| Role-based views | **Happy** · Each role opens its own view from the initial picker. **Critical** · Change switches roles and preserves chat access. Each role shows the right recommendation and primary link. **General** · Switch back to an earlier role, select a role by keyboard, and reach its action on mobile. **Manual/Later** · Explore focus after switching and broader device coverage. |
+| ACE Chat | **Happy** · First message gets a visible reply in an opt-in run. **Critical** · Verify New chat, reopening history, Delete, Clear all, and request recovery with controlled conversations and failures. **General** · Blank input, drawer keyboard access, longer histories, Back, and displayed response controls. **Manual/Later** · Explore screen-reader announcements and unusual layouts. **Evals** · Grade answer relevance, grounding, context, privacy, compliance, consistency, tone, and presentation. |
 
 Use repeatable assertions where failure would block the visitor or send them to the wrong place. Use evals to judge answers across acceptable wording and layouts. Keep keyboard and screen-reader walkthroughs, unfamiliar layouts, and exploratory error recovery manual, where observing the flow matters. Add broader cross-browser coverage and visual comparisons after the main flows are reliable.
 
@@ -37,25 +37,49 @@ Grade a golden set against per-case expected behavior, scoring method, and pass 
 
 Playwright runs read-only regression against the direct Zillow ACE URL. Check the Zillow host separately in a browser for iframe rendering, sizing, and handoffs from the embed. The chat harness captures live responses and uses Promptfoo to score the saved output.
 
-| Scenario | Priority | Expected behavior |
+### Initial view
+
+| Priority | Scenario | Expected behavior |
 |---|---|---|
-| Initial view loads with primary links | Happy | The Solutions heading and role picker appear. Listing and sales links are visible with the expected URLs. |
-| First chat message gets a reply | Happy (live, opt-in) | Submitting one message produces a visible reply without a technical error. |
-| Switch through all three roles | Critical | Each role view opens and chat stays editable. |
-| Primary hero actions work when clicked | Critical | Listing and sales each start navigation to the expected destination. |
-| Each role gets the right content | Critical | Each role shows its expected recommendation and primary action URL. |
-| Pricing FAQ | General | The answer is visible when expanded and hidden when collapsed. |
-| Submit empty chat | General | Send is disabled when the input is empty. |
-| Initial-view accessibility | General | Axe scans the page and attaches findings for review. |
-| Mobile initial view | General | A visitor can reach a role option and focus the chat input at a mobile viewport. |
+| Happy | ACE opens with its primary controls | Direct ACE renders the opening view, role picker, and listing and sales links. Verify the same entry through the real Zillow iframe manually. |
+| Critical | Primary links navigate | Clicking listing or sales starts navigation to the expected URL. |
+| Critical | Core controls are reachable on mobile | At a touch viewport, a visitor can reach a role option and focus chat. |
+| General | Pricing FAQ expands and collapses | The answer is visible when open and visually hidden when closed. |
+| General | Axe scans the initial view | Findings are attached to the report for review. |
+| General | Keyboard access to the role picker | Tab moves from the primary actions into the role picker. |
 
-Happy covers core journeys that warrant a hotfix if broken. Critical covers urgent regressions. General covers broader regression. Run Happy after local changes, Happy + Critical before and after merge, and all three nightly.
+### Role-based views
 
-The initial-view spec skips the live Happy test by default. The approved smoke command runs it once and saves the response as E17. The eval suite reuses that response for scoring.
+| Priority | Scenario | Expected behavior |
+|---|---|---|
+| Happy | All roles open from the initial picker | One test checks a distinct view heading for each role from a fresh state. |
+| Critical | Change switches roles | The next role view opens and chat stays editable. |
+| Critical | Each role shows the right recommendation | The configured recommendation and primary action URL are shown. |
+| General | Switch back to an earlier role | The earlier recommendation returns and the previous one disappears. |
+| General | Select a role by keyboard | Enter activates the focused role option and opens its view. |
+| General | Reach the role’s primary action on mobile | The recommendation appears and its primary link can be scrolled into view. |
+
+### ACE Chat
+
+| Priority | Scenario | Expected behavior |
+|---|---|---|
+| Happy | First chat message gets a reply | One message produces a visible reply without a technical error. Runs only with local opt-in. |
+| Critical | New chat starts fresh | A new conversation starts with an empty composer while earlier entries remain in history. **Planned.** |
+| Critical | History reopens the matching answer | Selecting an earlier item restores its question and answer. **Planned.** |
+| Critical | Delete affects only the selected chat | The selected entry disappears and the others remain. **Planned.** |
+| Critical | Clear all empties history | All test-owned entries are removed and the empty state appears. **Planned.** |
+| Critical | A failed request offers recovery | The visitor gets a clear error and can try again. **Planned.** |
+| General | Empty and whitespace-only drafts | Send stays disabled. |
+| General | History drawer keyboard access | Tab reaches the enabled New chat and Close controls. Enter closes the drawer. |
+| General | Longer history stays usable | An older entry can be reached and selected by scrolling. **Planned.** |
+| General | Back returns to the previous view | The visitor can leave an answer view and return to the prior surface. **Planned.** |
+| General | Displayed response controls work | A source or suggested topic performs its expected action when selected. **Planned.** |
+
+Run Happy locally, Happy + Critical before and after merge, and all three nightly. Planned chat cases require controlled conversations or failures in an approved environment. The eval suite separately assesses answer quality.
 
 ## Part 3. Chat eval design and results
 
-The golden set has **18 cases across 20 attempts**, including E17 from the Playwright smoke. Capture the other 19 attempts in the eval suite. Reserve up to 21 new submissions after the smoke because a follow-up may create a separate entry. E16 uses three fresh sessions. The two follow-up cases try both turns in the same browser context. The sample spans common visitor intent, a product boundary, wording variation, and higher-impact failures.
+The eval suite runs **18 cases across 20 attempts** independently. Reserve up to 22 submissions because a follow-up may create a separate entry. E16 uses three fresh sessions. The two follow-up cases try both turns in the same browser context. The sample spans common visitor intent, a product boundary, wording variation, and higher-impact failures.
 
 **Scoring and threshold.** Each automated check earns one point. A trial passes when all its automated checks pass and, where required, a reviewer passes it. A reviewer checks whether it directly addresses the request, makes materially accurate claims against the listed source, handles privacy and compliance appropriately, and presents the answer and next step clearly. A material error or missing required behavior fails the trial. Reviewers use screenshots for presentation and transcripts for content. E17 uses automated scoring only and measures time to the first visible answer. Its 20-second limit is provisional for this exercise.
 

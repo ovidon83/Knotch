@@ -6,7 +6,6 @@ import { aceUrl, chat } from '../tests/support/zillow';
 
 type CaptureCase = { id: string; turns: string[]; trials: number };
 
-export const chatSmokeId = 'E17';
 export const approvedRun = !process.env.CI && process.env.ACE_APPROVED_CHAT_RUN === '1'
   ? process.env.ACE_EVAL_RUN_DIR
   : undefined;

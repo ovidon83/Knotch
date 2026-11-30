@@ -1,53 +1,92 @@
 import { expect, test, type Page } from '@playwright/test';
-import { openACE } from './support/fixtures';
-import { chat, listingUrl, salesUrl } from './support/zillow';
+import { mobileDevice, openACE } from './support/fixtures';
+import { chat, heroSelector, rolePickerName, roles } from './support/zillow';
 
-const landlord = /individual landlord/i;
-const propertyManager = /property manager or large management company/i;
-const multifamily = /multifamily or apartment operator/i;
+const { landlord, propertyManager, multifamily } = roles;
 
-test.beforeEach(openACE);
-
-test('Guest can switch through all three roles', { tag: '@critical' }, async ({ page }) => {
-  const hero = page.locator('#section-landing_page__hero');
-  const change = page.getByRole('button', { name: 'Change', exact: true });
-
-  await selectRole(page, landlord);
-  await expect(hero.getByRole('heading', { name: /^Find your next renter/ }), 'Landlord view opens').toBeVisible();
-
-  await change.click();
-  await selectRole(page, propertyManager);
-  await expect(hero.getByRole('heading', { name: /^Single-family advertising built to fill vacancies/ }),
-    'Property manager view opens').toBeVisible();
-
-  await change.click();
-  await selectRole(page, multifamily);
-  await expect(hero.getByRole('heading', { name: /^Fill units at scale/ }), 'Multifamily view opens').toBeVisible();
-  await expect(page.getByRole('textbox', { name: chat.input, exact: true })).toBeEditable();
+test('Each role opens its own view from the initial picker', { tag: '@happy' }, async ({ browser }) => {
+  for (const role of Object.values(roles)) {
+    const page = await browser.newPage();
+    try {
+      await openACE({ page });
+      await roleOption(page, role.option).click();
+      await expect(page.locator(heroSelector).getByRole('heading', { name: role.heading })).toBeVisible();
+    } finally {
+      await page.close();
+    }
+  }
 });
 
-test('Each role shows the correct recommendation and primary action', { tag: '@critical' }, async ({ page }) => {
+test('Change switches roles and chat stays editable', { tag: '@critical' }, async ({ page }) => {
+  await openACE({ page });
+  const hero = page.locator(heroSelector);
   const change = page.getByRole('button', { name: 'Change', exact: true });
+  await roleOption(page, landlord.option).click();
 
-  await selectRole(page, landlord);
-  await expectRecommendation(page, 'Zillow Rental Manager', /^Start my free listing\b/, listingUrl);
-
-  await change.click();
-  await selectRole(page, propertyManager);
-  await expectRecommendation(page, 'Single Family Advertising', /^Contact sales\b/, salesUrl);
-
-  await change.click();
-  await selectRole(page, multifamily);
-  await expectRecommendation(page, 'Multifamily Advertising', /^Contact sales\b/, salesUrl);
+  for (const role of [propertyManager, multifamily]) {
+    await change.click();
+    await roleOption(page, role.option).click();
+    await expect(hero.getByRole('heading', { name: role.heading })).toBeVisible();
+    await expect(page.getByRole('textbox', { name: chat.input, exact: true })).toBeEditable();
+  }
 });
 
-async function selectRole(page: Page, name: RegExp) {
-  const picker = page.getByRole('group', { name: 'See how Rentals Network can help you most', exact: true });
-  await picker.getByRole('button', { name }).click();
-}
+test('Each role shows the expected recommendation and primary link', { tag: '@critical' }, async ({ page }) => {
+  await openACE({ page });
+  const hero = page.locator(heroSelector);
+  const change = page.getByRole('button', { name: 'Change', exact: true });
 
-async function expectRecommendation(page: Page, product: string, action: RegExp, destination: string) {
-  const hero = page.locator('#section-landing_page__hero');
-  await expect(hero.getByRole('heading', { name: product, exact: true })).toBeVisible();
-  await expect(hero.getByRole('link', { name: action })).toHaveAttribute('href', destination);
+  for (const [index, role] of Object.values(roles).entries()) {
+    if (index > 0) await change.click();
+    await roleOption(page, role.option).click();
+    await expect(hero.getByRole('heading', { name: role.recommendation, exact: true })).toBeVisible();
+    await expect(hero.getByRole('link', { name: role.action })).toHaveAttribute('href', role.destination);
+  }
+});
+
+test('Returning to an earlier role replaces the previous recommendation', { tag: '@general' }, async ({ page }) => {
+  await openACE({ page });
+  const hero = page.locator(heroSelector);
+  const change = page.getByRole('button', { name: 'Change', exact: true });
+  await roleOption(page, landlord.option).click();
+  await change.click();
+  await roleOption(page, multifamily.option).click();
+  const multifamilyRecommendation = hero.getByRole('heading', { name: multifamily.recommendation, exact: true });
+  await expect(multifamilyRecommendation).toBeVisible();
+
+  await change.click();
+  await roleOption(page, landlord.option).click();
+
+  await expect(hero.getByRole('heading', { name: landlord.recommendation, exact: true })).toBeVisible();
+  await expect(multifamilyRecommendation).toBeHidden();
+});
+
+test('A visitor can choose a role with the keyboard', { tag: '@general' }, async ({ page }) => {
+  await openACE({ page });
+  const option = roleOption(page, landlord.option);
+  await option.focus();
+  await expect(option).toBeFocused();
+  await page.keyboard.press('Enter');
+
+  await expect(page.locator(heroSelector).getByRole('heading', { name: landlord.heading })).toBeVisible();
+});
+
+test('A role recommendation and its primary action are reachable on mobile', { tag: ['@general', '@mobile'] }, async ({ browser }) => {
+  const page = await browser.newPage(mobileDevice);
+  try {
+    await openACE({ page });
+    await roleOption(page, landlord.option).tap();
+    const hero = page.locator(heroSelector);
+    await expect(hero.getByRole('heading', { name: landlord.recommendation, exact: true })).toBeVisible();
+
+    const action = hero.getByRole('link', { name: landlord.action });
+    await action.scrollIntoViewIfNeeded();
+    await expect(action).toBeInViewport();
+  } finally {
+    await page.close();
+  }
+});
+
+function roleOption(page: Page, name: RegExp) {
+  return page.getByRole('group', { name: rolePickerName, exact: true }).getByRole('button', { name });
 }

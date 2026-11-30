@@ -1,46 +1,41 @@
 import AxeBuilder from '@axe-core/playwright';
-import { devices, expect, test } from '@playwright/test';
-import { approvedRun, captureCase, chatSmokeId, loadCaptureCases } from '../evals/capture';
-import { openACE } from './support/fixtures';
-import { chat, listingUrl, salesUrl } from './support/zillow';
-
-const primaryLinks = [
-  { name: /^Post your first listing free\b/, destination: listingUrl },
-  { name: /^Contact sales\b/, destination: salesUrl },
-];
+import { expect, test } from '@playwright/test';
+import { submitAndCapture } from './support/chat';
+import { mobileDevice, openACE } from './support/fixtures';
+import { chat, heroSelector, primaryLinks, rolePickerName, roles } from './support/zillow';
 
 test('Rental Solutions opens with the role picker and primary links', { tag: '@happy' }, async ({ page }) => {
   await openACE({ page });
   await expect(page.getByRole('heading', { name: 'Rental property solutions for every portfolio size' })).toBeVisible();
-  await expect(page.getByRole('group', { name: 'See how Rentals Network can help you most' })).toBeVisible();
+  await expect(page.getByRole('group', { name: rolePickerName })).toBeVisible();
 
-  const hero = page.locator('#section-landing_page__hero');
-  for (const { name, destination } of primaryLinks) {
+  const hero = page.locator(heroSelector);
+  for (const { name, destination } of Object.values(primaryLinks)) {
     const link = hero.getByRole('link', { name });
     await expect(link).toBeVisible();
     await expect(link).toHaveAttribute('href', destination);
   }
 });
 
-test('Guest sends a first chat message and gets a visible reply without an error', { tag: '@happy' }, async ({ page }) => {
-  if (!approvedRun || process.env.ACE_CHAT_SMOKE !== '1') {
-    test.skip(true, 'Use the local interactive test:chat command.');
-    return;
-  }
+test('Guest sends a first chat message and gets a visible reply without an error', { tag: '@happy' }, async ({ page }, info) => {
+  const optedIn = process.env.ACE_RUN_BROWSER_CHAT === '1';
+  test.skip(!optedIn || Boolean(process.env.CI) || info.retry > 0 || info.repeatEachIndex > 0,
+    'One live chat submission requires explicit local opt-in.');
 
-  const scenario = loadCaptureCases(approvedRun).find(item => item.id === chatSmokeId);
-  if (!scenario) {
-    throw new Error('The smoke dataset is missing E17.');
+  const remaining = Number(process.env.ACE_LIVE_SESSIONS_REMAINING);
+  if (!Number.isInteger(remaining) || remaining < 1 || remaining > 50) {
+    throw new Error('Set ACE_LIVE_SESSIONS_REMAINING to the verified remaining budget before opting in.');
   }
 
   test.setTimeout(90_000);
-  await captureCase(page, scenario, 1, approvedRun);
+  await openACE({ page });
+  await submitAndCapture(page, 'Where do I start as a new landlord?');
 });
 
 test('Clicking a primary hero link starts navigation to its URL', { tag: '@critical' }, async ({ page, context }) => {
   await openACE({ page });
-  const hero = page.locator('#section-landing_page__hero');
-  for (const { name, destination } of primaryLinks) {
+  const hero = page.locator(heroSelector);
+  for (const { name, destination } of Object.values(primaryLinks)) {
     const link = hero.getByRole('link', { name });
     await expect(link).toHaveAttribute('href', destination);
     let navigationStarted = false;
@@ -68,10 +63,13 @@ test('Guest can expand and collapse the pricing FAQ', { tag: '@general' }, async
   await expect(answer).toBeHidden();
 });
 
-test('Guest cannot send an empty chat message', { tag: '@general' }, async ({ page }) => {
+test('Tab moves from the primary links to the role picker', { tag: '@general' }, async ({ page }) => {
   await openACE({ page });
-  await expect(page.getByRole('textbox', { name: chat.input, exact: true })).toHaveValue('');
-  await expect(page.getByRole('button', { name: chat.send, exact: true })).toBeDisabled();
+  const sales = page.locator(heroSelector).getByRole('link', { name: primaryLinks.sales.name });
+  await sales.focus();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('group', { name: rolePickerName, exact: true })
+    .getByRole('button', { name: roles.landlord.option })).toBeFocused();
 });
 
 test('Initial ACE view is scanned for accessibility findings', { tag: '@general' }, async ({ page }, info) => {
@@ -85,17 +83,17 @@ test('Initial ACE view is scanned for accessibility findings', { tag: '@general'
   }
 });
 
-test('The role picker and chat input are reachable on mobile', { tag: ['@general', '@mobile'] }, async ({ browser }) => {
-  const page = await browser.newPage(devices['Pixel 7']);
+test('The role picker and chat input are reachable on mobile', { tag: ['@critical', '@mobile'] }, async ({ browser }) => {
+  const page = await browser.newPage(mobileDevice);
   try {
     await openACE({ page });
-    const landlord = page.getByRole('button', { name: /individual landlord/i });
+    const landlord = page.getByRole('button', { name: roles.landlord.option });
     await landlord.scrollIntoViewIfNeeded();
     await expect(landlord).toBeInViewport();
 
     const input = page.getByRole('textbox', { name: chat.input, exact: true });
     await input.tap();
-    await expect(page.getByRole('dialog', { name: 'Your history', exact: true })).toBeVisible();
+    await expect(page.getByRole('dialog', { name: chat.history, exact: true })).toBeVisible();
     await input.tap();
     await expect(input).toBeFocused();
     await expect(input).toBeInViewport();
