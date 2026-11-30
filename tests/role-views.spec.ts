@@ -12,7 +12,7 @@ test('An individual landlord gets Zillow Rental Manager', { tag: '@happy' }, asy
   await expectRecommendation(page, 'Zillow Rental Manager', /^Start my free listing\b/, listing);
 });
 
-test('A property manager gets Single Family Advertising', { tag: '@happy' }, async ({ page }) => {
+test('A property manager gets Single Family Advertising', { tag: '@critical' }, async ({ page }) => {
   await selectRole(page, /property manager or large management company/i);
   await expectRecommendation(page, 'Single Family Advertising', /^Contact sales\b/, sales);
 });

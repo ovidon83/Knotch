@@ -25,7 +25,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Happy and Critical
         if: github.event_name != 'schedule'
-        run: npm test -- --grep '@happy|@critical'
+        run: npm run test:release
       - name: Full regression
         if: github.event_name == 'schedule'
-        run: npm test
+        run: npm run test:all

@@ -12,8 +12,8 @@
 
 | Component | What to test and how |
 |---|---|
-| Initial view | **Happy path (automate now)** · Host and iframe render, key handoffs work, chat returns an answer, and automated accessibility checks cover the main view. **Critical path (automate next)** · Iframe failure and fallback, priority browser and device coverage, and stable layout regressions. **Manual/Later** · Explore copy and layout changes, keyboard navigation, and screen-reader behavior. Expand the device matrix as usage warrants. |
-| Role-based views | **Happy path (automate now)** · Each role shows the expected layout, recommendation, and action. Check basic accessibility. **Critical path (automate next)** · Change replaces the recommendation and chat still works afterward. **Manual/Later** · Explore navigation in and out of role views, focus after changes, and broader device coverage. |
+| Initial view | **Happy path (automate now)** · ACE renders, the chat input is usable, and key handoffs work. Verify the Zillow host and iframe manually. Check submission and response in the chat evals. **Critical path (automate next)** · Iframe failure and fallback, priority browser and device coverage, and stable layout regressions. **General** · Pricing FAQ, empty Send, and a basic accessibility scan. **Manual/Later** · Explore copy and layout changes, keyboard navigation, and screen-reader behavior. Expand the device matrix as usage warrants. |
+| Role-based views | **Happy path (automate now)** · The landlord gets the expected recommendation and listing action. **Critical path (automate next)** · The property manager gets the expected recommendation and sales action. Change replaces the recommendation and chat stays usable. **Manual/Later** · Explore navigation in and out of role views, focus after changes, and broader device coverage. |
 | ACE Chat | **Happy path (automate now)** · First and subsequent submissions show a readable result. Check key response actions and basic accessibility. **Critical path (automate next)** · Reopen and remove answers, use suggestions and Back, clear history and check the empty state, and cover priority devices. **Manual/Later** · Explore failed requests and recovery, long sidebar scrolling, screen-reader announcements, and unusual response layouts. **Evals** · Happy path covers grounded answers and usable presentation. Critical path covers messy or ambiguous intent, false fallbacks, context, repeatability, privacy, and compliance. General coverage adds brand voice, competitor and off-topic questions, layouts that bury guidance, and resistance to instruction overrides. |
 
 Use repeatable assertions where failure would block the visitor or send them to the wrong place. Use evals to judge answers across acceptable wording and layouts. Keep keyboard and screen-reader walkthroughs, unfamiliar layouts, and exploratory error recovery manual, where observing the flow matters. Add broader cross-browser coverage and visual comparisons after the main flows are reliable.
@@ -42,14 +42,14 @@ Playwright runs read-only regression against the direct Zillow ACE URL. Check th
 | Initial view and chat entry | Happy | The Solutions heading, role picker, and editable chat input appear. |
 | Start a listing | Happy | Clicking the hero action starts navigation to the listing URL. |
 | Contact sales | Happy | Clicking the hero action starts navigation to the sales URL. |
-| Pricing FAQ | Happy | The answer is visible when expanded and hidden when collapsed. |
 | Choose individual landlord | Happy | ACE shows Zillow Rental Manager and the listing action. |
-| Choose property manager | Happy | ACE shows Single Family Advertising and the sales action. |
-| Submit empty chat | Critical | Send is disabled when the input is empty. |
+| Choose property manager | Critical | ACE shows Single Family Advertising and the sales action. |
 | Switch to multifamily | Critical | Change replaces the landlord recommendation with Multifamily Advertising. Chat stays editable. |
+| Pricing FAQ | General | The answer is visible when expanded and hidden when collapsed. |
+| Submit empty chat | General | Send is disabled when the input is empty. |
 | Initial-view accessibility | General | Axe scans the page and attaches findings for review. |
 
-Run Happy locally for quick feedback. CI runs Happy + Critical on pull requests and updates to main. Nightly adds General.
+Happy covers core journeys that warrant a hotfix if broken. Critical covers urgent regressions. General covers broader regression. Run Happy after local changes, Happy + Critical before and after merge, and all three nightly.
 
 ## Part 3. Chat eval design and results
 
