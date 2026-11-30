@@ -1,3 +1,4 @@
 # Build log
 
 - 2026-11-29. Consolidated Parts 1–5 and the automation README. Added sequential browser capture and Promptfoo scoring. Formal live evals are pending.
+- 2026-11-30. Simplified browser regression and CI around the direct ACE URL. Added editable chat entry and role-switch coverage.

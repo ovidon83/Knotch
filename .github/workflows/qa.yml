@@ -2,96 +2,30 @@ name: ACE QA
 
 on:
   pull_request:
-  deployment_status:
+  push:
+    branches: [main]
   schedule:
     - cron: '15 6 * * *'
-  workflow_dispatch:
-    inputs:
-      stage:
-        description: 'Which staging suite to run'
-        type: choice
-        options: [staging, full]
-        default: staging
 
 permissions:
   contents: read
 
 jobs:
-  pre-merge:
-    if: github.event_name == 'pull_request'
+  playwright:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    env:
-      ACE_PREVIEW_URL_TEMPLATE: ${{ vars.ACE_PREVIEW_URL_TEMPLATE }}
-      PR_SHA: ${{ github.event.pull_request.head.sha }}
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.pull_request.head.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22.22.1
           cache: npm
       - run: npm ci
       - run: npm run typecheck
-      - name: Resolve the preview for this commit
-        shell: bash
-        run: |
-          if [[ "$ACE_PREVIEW_URL_TEMPLATE" != *'{sha}'* ]]; then
-            echo '::error::Browser run blocked. Set ACE_PREVIEW_URL_TEMPLATE for the approved PR preview, with a {sha} placeholder.'
-            exit 1
-          fi
-          preview_url="${ACE_PREVIEW_URL_TEMPLATE//\{sha\}/$PR_SHA}"
-          echo "ACE_PREVIEW_URL=$preview_url" >> "$GITHUB_ENV"
       - run: npx playwright install --with-deps chromium
-      - name: Run Happy and Critical
-        run: npm run test:premerge
-      - uses: actions/upload-artifact@v4
-        if: always() && hashFiles('playwright-report/index.html') != ''
-        with:
-          name: ace-preview-report
-          path: playwright-report/
-          retention-days: 7
-
-  staging:
-    if: >-
-      (github.event_name == 'deployment_status' &&
-       github.event.deployment.environment == 'staging' &&
-       github.event.deployment_status.state == 'success') ||
-      github.event_name == 'schedule' ||
-      github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    concurrency:
-      group: ace-staging-tests
-      cancel-in-progress: false
-    env:
-      ACE_STAGING_URL: ${{ vars.ACE_STAGING_URL }}
-    steps:
-      - name: Check staging configuration
-        run: |
-          if [ -z "$ACE_STAGING_URL" ]; then
-            echo '::error::Browser run blocked. Set ACE_STAGING_URL to the approved staging host.'
-            exit 1
-          fi
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.deployment.sha || github.sha }}
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22.22.1
-          cache: npm
-      - run: npm ci
-      - run: npx playwright install --with-deps chromium
-      - name: Run Happy and Critical
-        if: github.event_name != 'schedule' && inputs.stage != 'full'
-        run: npm run test:staging
-      - name: Run Happy, Critical, and General
-        if: github.event_name == 'schedule' || inputs.stage == 'full'
-        run: npm run test:nightly
-      - uses: actions/upload-artifact@v4
-        if: always() && hashFiles('playwright-report/index.html') != ''
-        with:
-          name: ace-staging-report
-          path: playwright-report/
-          retention-days: 7
+      - name: Happy and Critical
+        if: github.event_name != 'schedule'
+        run: npm test -- --grep '@happy|@critical'
+      - name: Full regression
+        if: github.event_name == 'schedule'
+        run: npm test

@@ -2,7 +2,7 @@ import { appendFileSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test, expect } from '@playwright/test';
 import { submitAndCapture } from '../tests/support/chat';
-import { zillow } from '../tests/support/zillow';
+import { aceUrl, chat } from '../tests/support/zillow';
 
 type Case = { id: string; turns: string[]; trials: number };
 const run = process.env.ACE_EVAL_RUN_DIR;
@@ -20,15 +20,14 @@ for (const scenario of cases) {
       const turns: Awaited<ReturnType<typeof submitAndCapture>>[] = [];
       let sessionStarted = false;
       try {
-        const response = await page.goto(zillow.url, { waitUntil: 'domcontentloaded' });
-        expect(response?.ok(), `Host navigation returned HTTP ${response?.status() ?? 'unknown'}`).toBe(true);
-        const ace = page.getByTitle(zillow.iframeTitle, { exact: true }).contentFrame();
-        await expect(ace.getByRole('textbox', { name: zillow.chat.input, exact: true })).toBeEditable();
+        const response = await page.goto(aceUrl, { waitUntil: 'domcontentloaded' });
+        expect(response?.ok(), `ACE navigation returned HTTP ${response?.status() ?? 'unknown'}`).toBe(true);
+        await expect(page.getByRole('textbox', { name: chat.input, exact: true })).toBeEditable();
         record('sessions.jsonl', { id: scenario.id, trial, at: new Date().toISOString() });
         sessionStarted = true;
         for (const [index, prompt] of scenario.turns.entries()) {
           record('submissions.jsonl', { id: scenario.id, trial, turn: index + 1, at: new Date().toISOString() });
-          const turn = await submitAndCapture(ace, zillow.chat, prompt);
+          const turn = await submitAndCapture(page, prompt);
           const screenshot = `${scenario.id}-${trial}-${index + 1}.png`;
           turns.push(turn);
           await page.screenshot({ path: join(run, screenshot), timeout: 5_000 }).catch(() => {

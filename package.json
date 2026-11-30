@@ -3,13 +3,9 @@
   "private": true,
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "node scripts/run-tests.cjs zillow-readonly",
-    "test:staging": "node scripts/run-tests.cjs staging",
-    "test:nightly": "node scripts/run-tests.cjs nightly",
-    "test:premerge": "node scripts/run-tests.cjs premerge",
+    "test": "playwright test",
     "eval:capture": "node evals/capture.cjs",
-    "eval:score": "node evals/score-run.cjs",
-    "docs": "node scripts/update-submission.cjs"
+    "eval:score": "node evals/score-run.cjs"
   },
   "engines": {
     "node": ">=22.22.0"
