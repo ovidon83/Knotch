@@ -51,7 +51,7 @@ Playwright runs read-only regression against the direct Zillow ACE URL. Check th
 
 Happy covers core journeys that warrant a hotfix if broken. Critical covers urgent regressions. General covers broader regression. Run Happy after local changes, Happy + Critical before and after merge, and all three nightly.
 
-**Live Happy (opt-in).** Send one message and check for a visible reply without a technical error. This is E17 in the separate eval runner and requires approval.
+**Live Happy (opt-in).** Send one message and check for a visible reply without a technical error. The Playwright suite lists this test as skipped by default. The approved smoke command runs the same test once and saves its response as E17.
 
 ## Part 3. Chat eval design and results
 

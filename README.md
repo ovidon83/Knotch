@@ -12,7 +12,7 @@ npx playwright install chromium
 npm test
 ```
 
-All commands run read-only checks against the direct Zillow ACE URL.
+These commands run read-only checks against the direct Zillow ACE URL. The live Happy test appears as skipped in local and CI runs.
 
 | When | Command | Coverage |
 |---|---|---|
@@ -26,7 +26,7 @@ The specs assert visitor outcomes. Happy checks that ACE loads with the expected
 
 ## Chat evals
 
-The **live Happy chat test** is E17 in [capture.spec.ts](evals/capture.spec.ts). For one approved live run, set `ACE_LIVE_SESSIONS_REMAINING` and run `npm run eval:smoke`. It captures E17 once and checks that Send produces a visible reply without a technical error. It uses the same confirmation and budget guard as the golden-set run. Score the saved capture separately for relevance and latency.
+The **live Happy chat test** is [chat-response.spec.ts](tests/chat-response.spec.ts). For one approved live run, set `ACE_LIVE_SESSIONS_REMAINING` and run `npm run eval:smoke`. It captures E17 once and checks that Send produces a visible reply without a technical error. It uses the same confirmation and budget guard as the golden-set run. Score the saved capture separately for relevance and latency.
 
 1. Set `ACE_LIVE_SESSIONS_REMAINING` to the verified remaining count. Run `npm run eval:capture` and confirm in the terminal. The full golden set reserves up to 22 submissions against the 50-session cap. Run a single case with `npm run eval:capture -- E01`.
 2. Run `npm run eval:score -- eval-results/<run>` to score the saved transcripts with Promptfoo. Add human verdicts to `review.json` in that folder, keyed by case and trial. Example: `{"E01:1":{"pass":true,"note":"The answer leads with free to start and correctly describes the optional boost."}}`
