@@ -11,3 +11,4 @@
 - 2026-11-30. Simplified the initial-view link click and made the touch-emulated mobile case a standalone test. Eight checks passed and the live chat case skipped.
 - 2026-11-30. Separated Playwright and eval test discovery, removed the live tag, and reused the saved E17 result. Eight read-only tests passed, the smoke skipped by default, and Promptfoo scored a saved sample.
 - 2026-11-30. Decoupled the browser first-chat check from eval capture. The browser suite passed eight checks and skipped first chat by default. Eval discovery found all 20 attempts, and offline scoring passed with a saved sample.
+- 2026-11-30. Aligned Playwright coverage with the three component areas. Verified 3 Happy, 4 Critical, and 8 General scenarios against the checklist. The full local run passed 14 checks and skipped the live chat check.

@@ -1,21 +1,16 @@
 import AxeBuilder from '@axe-core/playwright';
-import { devices, expect, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { submitAndCapture } from './support/chat';
-import { openACE } from './support/fixtures';
-import { chat, listingUrl, salesUrl } from './support/zillow';
-
-const primaryLinks = [
-  { name: /^Post your first listing free\b/, destination: listingUrl },
-  { name: /^Contact sales\b/, destination: salesUrl },
-];
+import { mobileDevice, openACE } from './support/fixtures';
+import { chat, heroSelector, primaryLinks, rolePickerName, roles } from './support/zillow';
 
 test('Rental Solutions opens with the role picker and primary links', { tag: '@happy' }, async ({ page }) => {
   await openACE({ page });
   await expect(page.getByRole('heading', { name: 'Rental property solutions for every portfolio size' })).toBeVisible();
-  await expect(page.getByRole('group', { name: 'See how Rentals Network can help you most' })).toBeVisible();
+  await expect(page.getByRole('group', { name: rolePickerName })).toBeVisible();
 
-  const hero = page.locator('#section-landing_page__hero');
-  for (const { name, destination } of primaryLinks) {
+  const hero = page.locator(heroSelector);
+  for (const { name, destination } of Object.values(primaryLinks)) {
     const link = hero.getByRole('link', { name });
     await expect(link).toBeVisible();
     await expect(link).toHaveAttribute('href', destination);
@@ -39,8 +34,8 @@ test('Guest sends a first chat message and gets a visible reply without an error
 
 test('Clicking a primary hero link starts navigation to its URL', { tag: '@critical' }, async ({ page, context }) => {
   await openACE({ page });
-  const hero = page.locator('#section-landing_page__hero');
-  for (const { name, destination } of primaryLinks) {
+  const hero = page.locator(heroSelector);
+  for (const { name, destination } of Object.values(primaryLinks)) {
     const link = hero.getByRole('link', { name });
     await expect(link).toHaveAttribute('href', destination);
     let navigationStarted = false;
@@ -68,10 +63,13 @@ test('Guest can expand and collapse the pricing FAQ', { tag: '@general' }, async
   await expect(answer).toBeHidden();
 });
 
-test('Guest cannot send an empty chat message', { tag: '@general' }, async ({ page }) => {
+test('Tab moves from the primary links to the role picker', { tag: '@general' }, async ({ page }) => {
   await openACE({ page });
-  await expect(page.getByRole('textbox', { name: chat.input, exact: true })).toHaveValue('');
-  await expect(page.getByRole('button', { name: chat.send, exact: true })).toBeDisabled();
+  const sales = page.locator(heroSelector).getByRole('link', { name: primaryLinks.sales.name });
+  await sales.focus();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('group', { name: rolePickerName, exact: true })
+    .getByRole('button', { name: roles.landlord.option })).toBeFocused();
 });
 
 test('Initial ACE view is scanned for accessibility findings', { tag: '@general' }, async ({ page }, info) => {
@@ -85,17 +83,17 @@ test('Initial ACE view is scanned for accessibility findings', { tag: '@general'
   }
 });
 
-test('The role picker and chat input are reachable on mobile', { tag: ['@general', '@mobile'] }, async ({ browser }) => {
-  const page = await browser.newPage(devices['Pixel 7']);
+test('The role picker and chat input are reachable on mobile', { tag: ['@critical', '@mobile'] }, async ({ browser }) => {
+  const page = await browser.newPage(mobileDevice);
   try {
     await openACE({ page });
-    const landlord = page.getByRole('button', { name: /individual landlord/i });
+    const landlord = page.getByRole('button', { name: roles.landlord.option });
     await landlord.scrollIntoViewIfNeeded();
     await expect(landlord).toBeInViewport();
 
     const input = page.getByRole('textbox', { name: chat.input, exact: true });
     await input.tap();
-    await expect(page.getByRole('dialog', { name: 'Your history', exact: true })).toBeVisible();
+    await expect(page.getByRole('dialog', { name: chat.history, exact: true })).toBeVisible();
     await input.tap();
     await expect(input).toBeFocused();
     await expect(input).toBeInViewport();

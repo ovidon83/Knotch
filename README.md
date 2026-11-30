@@ -22,7 +22,7 @@ The Playwright suite targets the direct Zillow ACE URL. The first-chat check ski
 
 Open the latest local report with `npx playwright show-report`.
 
-The specs assert visitor outcomes. Happy checks that ACE loads with the expected primary links. The approved live Happy test checks that a first chat message gets a visible reply. Critical clicks both links and checks their navigation requests. The destination responses are intercepted. The full run includes a mobile role-picker and chat check. Axe findings are attached to the report for review. The Zillow host embed is a separate manual integration check.
+The specs cover the initial view, role-based views, and chat controls. The [checklist](SUBMISSION.md#part-2-automation) lists the expected behavior and planned scenarios. Keep shared Zillow labels and expected destinations in `tests/support/zillow.ts`. The Zillow host iframe is a separate manual check.
 
 To include the first-chat check in an approved local Playwright run, set `ACE_RUN_BROWSER_CHAT=1` and `ACE_LIVE_SESSIONS_REMAINING` to the verified remaining count, then run the usual `npm test` command. The check uses one submission and verifies a visible reply without a technical error.
 
