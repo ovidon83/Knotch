@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { devices, expect, test } from '@playwright/test';
+import { approvedRun, captureCase, chatSmokeId, loadCaptureCases } from '../evals/capture';
 import { openACE } from './support/fixtures';
 import { chat, listingUrl, salesUrl } from './support/zillow';
 
@@ -8,7 +9,10 @@ const primaryLinks = [
   { name: /^Contact sales\b/, destination: salesUrl },
 ];
 
-test.beforeEach(openACE);
+test.beforeEach(async ({ page }, info) => {
+  // Live capture handles navigation after approval.
+  if (!info.tags.includes('@live')) await openACE({ page });
+});
 
 test('Rental Solutions opens with the role picker and primary links', { tag: '@happy' }, async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Rental property solutions for every portfolio size' })).toBeVisible();
@@ -22,12 +26,19 @@ test('Rental Solutions opens with the role picker and primary links', { tag: '@h
   }
 });
 
-test('Typing a chat message enables Send', { tag: '@happy' }, async ({ page }) => {
-  const message = 'How do I list a rental?';
-  const input = page.getByRole('textbox', { name: chat.input, exact: true });
-  await input.fill(message);
-  await expect(input).toHaveValue(message);
-  await expect(page.getByRole('button', { name: chat.send, exact: true })).toBeEnabled();
+test('Guest sends a first chat message and gets a visible reply without an error', { tag: ['@happy', '@live'] }, async ({ page }) => {
+  if (!approvedRun) {
+    test.skip(true, 'Use the local interactive eval:smoke command.');
+    return;
+  }
+
+  const scenario = loadCaptureCases(approvedRun).find(item => item.id === chatSmokeId);
+  if (!scenario) {
+    test.skip(true, 'The live smoke case is outside this eval selection.');
+    return;
+  }
+
+  await captureCase(page, scenario, 1, approvedRun);
 });
 
 test('Clicking a primary hero link starts navigation to its URL', { tag: '@critical' }, async ({ page, context }) => {

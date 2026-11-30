@@ -12,7 +12,7 @@
 
 | Component | What to test and how |
 |---|---|
-| Initial view | **Happy path (automate now)** · ACE renders, typing enables Send, and primary links are visible with the expected destinations. Verify the Zillow host and iframe manually. Check submission and response in the chat evals. **Critical path (automate next)** · Primary links start the expected navigation. Cover iframe failure and fallback, priority browsers and devices, and stable layouts. **General** · Pricing FAQ, empty Send, a mobile usability check, and a basic accessibility scan. **Manual/Later** · Explore copy and layout changes, keyboard navigation, and screen-reader behavior. Expand the device matrix as usage warrants. |
+| Initial view | **Happy path (automate now)** · ACE renders with the expected primary links. The approved live smoke checks that a first message gets a visible reply. Verify the Zillow host and iframe manually. **Critical path (automate next)** · Primary links start the expected navigation. Cover iframe failure and fallback, priority browsers and devices, and stable layouts. **General** · Pricing FAQ, empty Send, a mobile usability check, and a basic accessibility scan. **Manual/Later** · Explore copy and layout changes, keyboard navigation, and screen-reader behavior. Expand the device matrix as usage warrants. |
 | Role-based views | **Critical path** · Visitors can switch through all three roles and still use chat. Each role shows the right recommendation and primary action. **Manual/Later** · Explore navigation in and out of role views, focus after changes, and broader device coverage. |
 | ACE Chat | **Happy path (automate now)** · First and subsequent submissions show a readable result. Check key response actions and basic accessibility. **Critical path (automate next)** · Reopen and remove answers, use suggestions and Back, clear history and check the empty state, and cover priority devices. **Manual/Later** · Explore failed requests and recovery, long sidebar scrolling, screen-reader announcements, and unusual response layouts. **Evals** · Happy path covers grounded answers and usable presentation. Critical path covers messy or ambiguous intent, false fallbacks, context, repeatability, privacy, and compliance. General coverage adds brand voice, competitor and off-topic questions, layouts that bury guidance, and resistance to instruction overrides. |
 
@@ -40,7 +40,7 @@ Playwright runs read-only regression against the direct Zillow ACE URL. Check th
 | Scenario | Priority | Expected behavior |
 |---|---|---|
 | Initial view loads with primary links | Happy | The Solutions heading and role picker appear. Listing and sales links are visible with the expected URLs. |
-| Chat entry is usable | Happy | The message field accepts text and Send becomes enabled. |
+| First chat message gets a reply | Happy (live, opt-in) | Submitting one message produces a visible reply without a technical error. |
 | Switch through all three roles | Critical | Each role view opens and chat stays editable. |
 | Primary hero actions work when clicked | Critical | Listing and sales each start navigation to the expected destination. |
 | Each role gets the right content | Critical | Each role shows its expected recommendation and primary action URL. |
@@ -51,7 +51,7 @@ Playwright runs read-only regression against the direct Zillow ACE URL. Check th
 
 Happy covers core journeys that warrant a hotfix if broken. Critical covers urgent regressions. General covers broader regression. Run Happy after local changes, Happy + Critical before and after merge, and all three nightly.
 
-**Live Happy (opt-in).** Send one message and check for a visible reply without a technical error. The Playwright suite lists this test as skipped by default. The approved smoke command runs the same test once and saves its response as E17.
+The initial-view spec skips the live Happy test by default. The approved smoke command runs it once and saves the response as E17 for evaluation.
 
 ## Part 3. Chat eval design and results
 
