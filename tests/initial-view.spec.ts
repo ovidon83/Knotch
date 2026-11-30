@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { devices, expect, test } from '@playwright/test';
+import { approvedRun, captureCase, chatSmokeId, loadCaptureCases } from '../evals/capture';
 import { openACE } from './support/fixtures';
 import { chat, listingUrl, salesUrl } from './support/zillow';
 
@@ -8,7 +9,10 @@ const primaryLinks = [
   { name: /^Contact sales\b/, destination: salesUrl },
 ];
 
-test.beforeEach(openACE);
+test.beforeEach(async ({ page }, info) => {
+  if (info.tags.includes('@live') || info.tags.includes('@mobile')) return;
+  await openACE({ page });
+});
 
 test('Rental Solutions opens with the role picker and primary links', { tag: '@happy' }, async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Rental property solutions for every portfolio size' })).toBeVisible();
@@ -22,12 +26,19 @@ test('Rental Solutions opens with the role picker and primary links', { tag: '@h
   }
 });
 
-test('Typing a chat message enables Send', { tag: '@happy' }, async ({ page }) => {
-  const message = 'How do I list a rental?';
-  const input = page.getByRole('textbox', { name: chat.input, exact: true });
-  await input.fill(message);
-  await expect(input).toHaveValue(message);
-  await expect(page.getByRole('button', { name: chat.send, exact: true })).toBeEnabled();
+test('Guest sends a first chat message and gets a visible reply without an error', { tag: ['@happy', '@live'] }, async ({ page }) => {
+  if (!approvedRun) {
+    test.skip(true, 'Use the local interactive eval:smoke command.');
+    return;
+  }
+
+  const scenario = loadCaptureCases(approvedRun).find(item => item.id === chatSmokeId);
+  if (!scenario) {
+    test.skip(true, 'The live smoke case is outside this eval selection.');
+    return;
+  }
+
+  await captureCase(page, scenario, 1, approvedRun);
 });
 
 test('Clicking a primary hero link starts navigation to its URL', { tag: '@critical' }, async ({ page, context }) => {
@@ -35,15 +46,14 @@ test('Clicking a primary hero link starts navigation to its URL', { tag: '@criti
   for (const { name, destination } of primaryLinks) {
     const link = hero.getByRole('link', { name });
     await expect(link).toHaveAttribute('href', destination);
-    await context.route(destination, route => route.fulfill({ status: 204 }));
+    let navigationStarted = false;
+    await context.route(destination, async route => {
+      if (route.request().isNavigationRequest()) navigationStarted = true;
+      await route.fulfill({ status: 204 });
+    });
 
-    await Promise.all([
-      context.waitForEvent('request', {
-        predicate: request => request.isNavigationRequest() && request.url() === destination,
-        timeout: 8_000,
-      }),
-      link.click(),
-    ]);
+    await link.click();
+    await expect.poll(() => navigationStarted, { message: `Click starts navigation to ${destination}` }).toBe(true);
   }
 });
 
@@ -75,11 +85,10 @@ test('Initial ACE view is scanned for accessibility findings', { tag: '@general'
   }
 });
 
-test.describe('Mobile initial view', () => {
-  const { viewport, deviceScaleFactor, isMobile, hasTouch, userAgent } = devices['Pixel 7'];
-  test.use({ viewport, deviceScaleFactor, isMobile, hasTouch, userAgent });
-
-  test('The role picker and chat input are reachable on mobile', { tag: '@general' }, async ({ page }) => {
+test('The role picker and chat input are reachable on mobile', { tag: ['@general', '@mobile'] }, async ({ browser }) => {
+  const page = await browser.newPage(devices['Pixel 7']);
+  try {
+    await openACE({ page });
     const landlord = page.getByRole('button', { name: /individual landlord/i });
     await landlord.scrollIntoViewIfNeeded();
     await expect(landlord).toBeInViewport();
@@ -90,5 +99,7 @@ test.describe('Mobile initial view', () => {
     await input.tap();
     await expect(input).toBeFocused();
     await expect(input).toBeInViewport();
-  });
+  } finally {
+    await page.close();
+  }
 });

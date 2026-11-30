@@ -7,3 +7,5 @@
 - 2026-11-30. Reduced local smoke to two tests, added one mobile case, and added the opt-in E17 chat smoke on `knotch/tighten-smoke-and-regression`. All nine read-only scenarios passed against direct ACE. The chat guard and reply checks were verified with local samples.
 - 2026-11-30. Named and tagged E17 as the live Happy chat check and inlined the primary link checks on `knotch/clarify-live-smoke`. Type checking and all five release tests passed. The named live test skipped without approval.
 - 2026-11-30. Moved the live Happy chat check into a named Playwright spec and reused its capture for E17. Five read-only release checks passed, the live case skipped without approval, and the shared capture saved one local sample response.
+- 2026-11-30. Placed the opt-in chat response Happy test in the initial-view spec and removed the typing-only case. Eight read-only checks passed and the live test skipped. The full eval configuration still selects 20 attempts.
+- 2026-11-30. Simplified the initial-view link click and made the touch-emulated mobile case a standalone test. Eight checks passed and the live chat case skipped.
