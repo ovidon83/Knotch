@@ -1,34 +1,51 @@
 import { expect, test, type Page } from '@playwright/test';
 import { openACE } from './support/fixtures';
-import { chat } from './support/zillow';
+import { chat, listingUrl, salesUrl } from './support/zillow';
 
-const listing = 'https://www.zillow.com/rental-manager/post-a-listing/';
-const sales = 'https://www.zillow.com/rentals-network/contact-sales/';
+const landlord = /individual landlord/i;
+const propertyManager = /property manager or large management company/i;
+const multifamily = /multifamily or apartment operator/i;
 
 test.beforeEach(openACE);
 
-test('An individual landlord gets Zillow Rental Manager', { tag: '@happy' }, async ({ page }) => {
-  await selectRole(page, /individual landlord/i);
-  await expectRecommendation(page, 'Zillow Rental Manager', /^Start my free listing\b/, listing);
-});
-
-test('A property manager gets Single Family Advertising', { tag: '@critical' }, async ({ page }) => {
-  await selectRole(page, /property manager or large management company/i);
-  await expectRecommendation(page, 'Single Family Advertising', /^Contact sales\b/, sales);
-});
-
-test('Changing to multifamily replaces the recommendation and keeps chat available', { tag: '@critical' }, async ({ page }) => {
-  await selectRole(page, /individual landlord/i);
+test('Guest can switch through all three roles', { tag: '@happy' }, async ({ page }) => {
   const hero = page.locator('#section-landing_page__hero');
-  const listingAction = hero.getByRole('link', { name: /^Start my free listing\b/ });
-  await expect(listingAction).toBeVisible();
+  const change = page.getByRole('button', { name: 'Change', exact: true });
 
-  await page.getByRole('button', { name: 'Change', exact: true }).click();
-  await selectRole(page, /multifamily or apartment operator/i);
-
-  await expectRecommendation(page, 'Multifamily Advertising', /^Contact sales\b/, sales);
-  await expect(listingAction).toBeHidden();
+  await test.step('Open the individual landlord view', async () => {
+    await selectRole(page, landlord);
+    await expect(hero.getByRole('heading', { name: /^Find your next renter/ })).toBeVisible();
+  });
+  await test.step('Switch to the property manager view', async () => {
+    await change.click();
+    await selectRole(page, propertyManager);
+    await expect(hero.getByRole('heading', { name: /^Single-family advertising built to fill vacancies/ })).toBeVisible();
+  });
+  await test.step('Switch to the multifamily view', async () => {
+    await change.click();
+    await selectRole(page, multifamily);
+    await expect(hero.getByRole('heading', { name: /^Fill units at scale/ })).toBeVisible();
+  });
   await expect(page.getByRole('textbox', { name: chat.input, exact: true })).toBeEditable();
+});
+
+test('Each role shows the correct recommendation and primary action', { tag: '@critical' }, async ({ page }) => {
+  const change = page.getByRole('button', { name: 'Change', exact: true });
+
+  await test.step('Individual landlord', async () => {
+    await selectRole(page, landlord);
+    await expectRecommendation(page, 'Zillow Rental Manager', /^Start my free listing\b/, listingUrl);
+  });
+  await test.step('Property manager', async () => {
+    await change.click();
+    await selectRole(page, propertyManager);
+    await expectRecommendation(page, 'Single Family Advertising', /^Contact sales\b/, salesUrl);
+  });
+  await test.step('Multifamily operator', async () => {
+    await change.click();
+    await selectRole(page, multifamily);
+    await expectRecommendation(page, 'Multifamily Advertising', /^Contact sales\b/, salesUrl);
+  });
 });
 
 async function selectRole(page: Page, name: RegExp) {

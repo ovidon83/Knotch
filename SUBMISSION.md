@@ -12,8 +12,8 @@
 
 | Component | What to test and how |
 |---|---|
-| Initial view | **Happy path (automate now)** · ACE renders, the chat input is usable, and key handoffs work. Verify the Zillow host and iframe manually. Check submission and response in the chat evals. **Critical path (automate next)** · Iframe failure and fallback, priority browser and device coverage, and stable layout regressions. **General** · Pricing FAQ, empty Send, and a basic accessibility scan. **Manual/Later** · Explore copy and layout changes, keyboard navigation, and screen-reader behavior. Expand the device matrix as usage warrants. |
-| Role-based views | **Happy path (automate now)** · The landlord gets the expected recommendation and listing action. **Critical path (automate next)** · The property manager gets the expected recommendation and sales action. Change replaces the recommendation and chat stays usable. **Manual/Later** · Explore navigation in and out of role views, focus after changes, and broader device coverage. |
+| Initial view | **Happy path (automate now)** · ACE renders, typing enables Send, and primary links are visible with the expected destinations. Verify the Zillow host and iframe manually. Check submission and response in the chat evals. **Critical path (automate next)** · Primary links start the expected navigation. Cover iframe failure and fallback, priority browsers and devices, and stable layouts. **General** · Pricing FAQ, empty Send, and a basic accessibility scan. **Manual/Later** · Explore copy and layout changes, keyboard navigation, and screen-reader behavior. Expand the device matrix as usage warrants. |
+| Role-based views | **Happy path (automate now)** · Visitors can switch through all three roles and still use chat. **Critical path** · Each role shows the right recommendation and primary action. **Manual/Later** · Explore navigation in and out of role views, focus after changes, and broader device coverage. |
 | ACE Chat | **Happy path (automate now)** · First and subsequent submissions show a readable result. Check key response actions and basic accessibility. **Critical path (automate next)** · Reopen and remove answers, use suggestions and Back, clear history and check the empty state, and cover priority devices. **Manual/Later** · Explore failed requests and recovery, long sidebar scrolling, screen-reader announcements, and unusual response layouts. **Evals** · Happy path covers grounded answers and usable presentation. Critical path covers messy or ambiguous intent, false fallbacks, context, repeatability, privacy, and compliance. General coverage adds brand voice, competitor and off-topic questions, layouts that bury guidance, and resistance to instruction overrides. |
 
 Use repeatable assertions where failure would block the visitor or send them to the wrong place. Use evals to judge answers across acceptable wording and layouts. Keep keyboard and screen-reader walkthroughs, unfamiliar layouts, and exploratory error recovery manual, where observing the flow matters. Add broader cross-browser coverage and visual comparisons after the main flows are reliable.
@@ -39,12 +39,12 @@ Playwright runs read-only regression against the direct Zillow ACE URL. Check th
 
 | Scenario | Priority | Expected behavior |
 |---|---|---|
-| Initial view and chat entry | Happy | The Solutions heading, role picker, and editable chat input appear. |
-| Start a listing | Happy | Clicking the hero action starts navigation to the listing URL. |
-| Contact sales | Happy | Clicking the hero action starts navigation to the sales URL. |
-| Choose individual landlord | Happy | ACE shows Zillow Rental Manager and the listing action. |
-| Choose property manager | Critical | ACE shows Single Family Advertising and the sales action. |
-| Switch to multifamily | Critical | Change replaces the landlord recommendation with Multifamily Advertising. Chat stays editable. |
+| Initial view loads | Happy | The Solutions heading and role picker appear in direct ACE. |
+| Primary hero actions are available | Happy | Listing and sales links are visible and have the expected URLs. |
+| Chat entry is usable | Happy | The message field accepts text and Send becomes enabled. |
+| Switch through all three roles | Happy | Each role view opens and chat stays editable. |
+| Primary hero actions work when clicked | Critical | Listing and sales each start navigation to the expected destination. |
+| Each role gets the right content | Critical | Each role shows its expected recommendation and primary action URL. |
 | Pricing FAQ | General | The answer is visible when expanded and hidden when collapsed. |
 | Submit empty chat | General | Send is disabled when the input is empty. |
 | Initial-view accessibility | General | Axe scans the page and attaches findings for review. |
