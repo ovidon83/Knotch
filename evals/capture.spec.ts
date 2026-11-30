@@ -10,7 +10,10 @@ const cases: Case[] = JSON.parse(readFileSync(run ? join(run, 'cases.json') : jo
 
 for (const scenario of cases) {
   for (let trial = 1; trial <= scenario.trials; trial++) {
-    test(`${scenario.id} attempt ${trial}`, async ({ page }) => {
+    const attempt = `${scenario.id} attempt ${trial}`;
+    const isChatSmoke = scenario.id === 'E17';
+    const name = isChatSmoke ? `${attempt}: Guest sends a message and gets a reply without an error` : attempt;
+    test(name, { tag: isChatSmoke ? ['@happy', '@live'] : '@live' }, async ({ page }) => {
       test.skip(!run || !!process.env.CI || process.env.ACE_APPROVED_CHAT_RUN !== '1',
         'Use the local interactive eval:capture command.');
       if (!run) throw new Error('Missing eval run directory');

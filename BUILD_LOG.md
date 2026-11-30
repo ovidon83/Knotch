@@ -5,3 +5,4 @@
 - 2026-11-30. Aligned scenario priorities and commands on `knotch/refine-test-priorities`. Verified 4 Happy, 6 release, and 9 full regression selections. All 9 passed against direct ACE.
 - 2026-11-30. Separated ACE readiness from CTA navigation and role-content checks on `knotch/finalize-browser-scenarios`. Verified 4 Happy and 6 release selections. All 9 scenarios passed against direct ACE.
 - 2026-11-30. Reduced local smoke to two tests, added one mobile case, and added the opt-in E17 chat smoke on `knotch/tighten-smoke-and-regression`. All nine read-only scenarios passed against direct ACE. The chat guard and reply checks were verified with local samples.
+- 2026-11-30. Named and tagged E17 as the live Happy chat check and inlined the primary link checks on `knotch/clarify-live-smoke`. Type checking and all five release tests passed. The named live test skipped without approval.

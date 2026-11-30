@@ -1,7 +1,12 @@
 import AxeBuilder from '@axe-core/playwright';
-import { devices, expect, test, type Locator, type Page } from '@playwright/test';
+import { devices, expect, test } from '@playwright/test';
 import { openACE } from './support/fixtures';
 import { chat, listingUrl, salesUrl } from './support/zillow';
+
+const primaryLinks = [
+  { name: /^Post your first listing free\b/, destination: listingUrl },
+  { name: /^Contact sales\b/, destination: salesUrl },
+];
 
 test.beforeEach(openACE);
 
@@ -9,11 +14,12 @@ test('Rental Solutions opens with the role picker and primary links', { tag: '@h
   await expect(page.getByRole('heading', { name: 'Rental property solutions for every portfolio size' })).toBeVisible();
   await expect(page.getByRole('group', { name: 'See how Rentals Network can help you most' })).toBeVisible();
 
-  const { listing, sales } = primaryActions(page);
-  await expect(listing, 'Primary listing link is visible').toBeVisible();
-  await expect(listing, 'Primary listing link points to listing setup').toHaveAttribute('href', listingUrl);
-  await expect(sales, 'Primary sales link is visible').toBeVisible();
-  await expect(sales, 'Primary sales link points to Contact sales').toHaveAttribute('href', salesUrl);
+  const hero = page.locator('#section-landing_page__hero');
+  for (const { name, destination } of primaryLinks) {
+    const link = hero.getByRole('link', { name });
+    await expect(link).toBeVisible();
+    await expect(link).toHaveAttribute('href', destination);
+  }
 });
 
 test('Typing a chat message enables Send', { tag: '@happy' }, async ({ page }) => {
@@ -24,11 +30,21 @@ test('Typing a chat message enables Send', { tag: '@happy' }, async ({ page }) =
   await expect(page.getByRole('button', { name: chat.send, exact: true })).toBeEnabled();
 });
 
-test('Primary hero actions start navigation to the expected destinations', { tag: '@critical' }, async ({ page }) => {
-  const { listing, sales } = primaryActions(page);
+test('Clicking a primary hero link starts navigation to its URL', { tag: '@critical' }, async ({ page, context }) => {
+  const hero = page.locator('#section-landing_page__hero');
+  for (const { name, destination } of primaryLinks) {
+    const link = hero.getByRole('link', { name });
+    await expect(link).toHaveAttribute('href', destination);
+    await context.route(destination, route => route.fulfill({ status: 204 }));
 
-  await test.step('Post your first listing free', () => expectHandoff(listing, listingUrl));
-  await test.step('Contact sales', () => expectHandoff(sales, salesUrl));
+    await Promise.all([
+      context.waitForEvent('request', {
+        predicate: request => request.isNavigationRequest() && request.url() === destination,
+        timeout: 8_000,
+      }),
+      link.click(),
+    ]);
+  }
 });
 
 test('Guest can expand and collapse the pricing FAQ', { tag: '@general' }, async ({ page }) => {
@@ -76,22 +92,3 @@ test.describe('Mobile initial view', () => {
     await expect(input).toBeInViewport();
   });
 });
-
-function primaryActions(page: Page) {
-  const hero = page.locator('#section-landing_page__hero');
-  return {
-    listing: hero.getByRole('link', { name: /^Post your first listing free\b/ }),
-    sales: hero.getByRole('link', { name: /^Contact sales\b/ }),
-  };
-}
-
-async function expectHandoff(link: Locator, destination: string) {
-  await expect(link).toHaveAttribute('href', destination);
-  const context = link.page().context();
-  await context.route(destination, route => route.fulfill({ status: 204 }));
-  const request = context.waitForEvent('request', {
-    predicate: request => request.isNavigationRequest() && request.url() === destination,
-    timeout: 8_000,
-  });
-  await Promise.all([request, link.click()]);
-}

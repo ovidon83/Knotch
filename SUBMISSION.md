@@ -49,7 +49,9 @@ Playwright runs read-only regression against the direct Zillow ACE URL. Check th
 | Initial-view accessibility | General | Axe scans the page and attaches findings for review. |
 | Mobile initial view | General | A visitor can reach a role option and focus the chat input at a mobile viewport. |
 
-Happy covers core journeys that warrant a hotfix if broken. Critical covers urgent regressions. General covers broader regression. Run Happy after local changes, Happy + Critical before and after merge, and all three nightly. Run the live chat smoke separately with approval. It submits E17 once and checks for a visible reply without a technical error.
+Happy covers core journeys that warrant a hotfix if broken. Critical covers urgent regressions. General covers broader regression. Run Happy after local changes, Happy + Critical before and after merge, and all three nightly.
+
+**Live Happy (opt-in).** Send one message and check for a visible reply without a technical error. This is E17 in the separate eval runner and requires approval.
 
 ## Part 3. Chat eval design and results
 
