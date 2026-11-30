@@ -10,8 +10,8 @@ const primaryLinks = [
 ];
 
 test.beforeEach(async ({ page }, info) => {
-  // Live capture handles navigation after approval.
-  if (!info.tags.includes('@live')) await openACE({ page });
+  if (info.tags.includes('@live') || info.tags.includes('@mobile')) return;
+  await openACE({ page });
 });
 
 test('Rental Solutions opens with the role picker and primary links', { tag: '@happy' }, async ({ page }) => {
@@ -46,15 +46,14 @@ test('Clicking a primary hero link starts navigation to its URL', { tag: '@criti
   for (const { name, destination } of primaryLinks) {
     const link = hero.getByRole('link', { name });
     await expect(link).toHaveAttribute('href', destination);
-    await context.route(destination, route => route.fulfill({ status: 204 }));
+    let navigationStarted = false;
+    await context.route(destination, async route => {
+      if (route.request().isNavigationRequest()) navigationStarted = true;
+      await route.fulfill({ status: 204 });
+    });
 
-    await Promise.all([
-      context.waitForEvent('request', {
-        predicate: request => request.isNavigationRequest() && request.url() === destination,
-        timeout: 8_000,
-      }),
-      link.click(),
-    ]);
+    await link.click();
+    await expect.poll(() => navigationStarted, { message: `Click starts navigation to ${destination}` }).toBe(true);
   }
 });
 
@@ -86,11 +85,10 @@ test('Initial ACE view is scanned for accessibility findings', { tag: '@general'
   }
 });
 
-test.describe('Mobile initial view', () => {
-  const { viewport, deviceScaleFactor, isMobile, hasTouch, userAgent } = devices['Pixel 7'];
-  test.use({ viewport, deviceScaleFactor, isMobile, hasTouch, userAgent });
-
-  test('The role picker and chat input are reachable on mobile', { tag: '@general' }, async ({ page }) => {
+test('The role picker and chat input are reachable on mobile', { tag: ['@general', '@mobile'] }, async ({ browser }) => {
+  const page = await browser.newPage(devices['Pixel 7']);
+  try {
+    await openACE({ page });
     const landlord = page.getByRole('button', { name: /individual landlord/i });
     await landlord.scrollIntoViewIfNeeded();
     await expect(landlord).toBeInViewport();
@@ -101,5 +99,7 @@ test.describe('Mobile initial view', () => {
     await input.tap();
     await expect(input).toBeFocused();
     await expect(input).toBeInViewport();
-  });
+  } finally {
+    await page.close();
+  }
 });
