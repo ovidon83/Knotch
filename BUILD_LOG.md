@@ -15,3 +15,4 @@
 - 2026-11-30. Expanded the initial-view Happy checks, simplified the live skip, and added eight controlled chat scenarios against the real ACE UI. Verified history, navigation, and recovery with fixture responses. No live prompts were sent.
 - 2026-11-30. Combined the chat controls and history specs, removed chat interception, and verified that the default browser suite passes with live cases skipped.
 - 2026-11-30. Flattened the chat spec and marked each live case with plain `test.skip`. TypeScript passed. The chat spec had two passing read-only tests and eight skipped live tests.
+- 2026-11-30. Added the visible empty-state assertion to Clear all. Confirmed the empty-state copy in a fresh ACE view, and passed TypeScript and both read-only chat checks. All live chat cases remained skipped.
