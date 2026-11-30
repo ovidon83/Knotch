@@ -9,3 +9,4 @@
 - 2026-11-30. Moved the live Happy chat check into a named Playwright spec and reused its capture for E17. Five read-only release checks passed, the live case skipped without approval, and the shared capture saved one local sample response.
 - 2026-11-30. Placed the opt-in chat response Happy test in the initial-view spec and removed the typing-only case. Eight read-only checks passed and the live test skipped. The full eval configuration still selects 20 attempts.
 - 2026-11-30. Simplified the initial-view link click and made the touch-emulated mobile case a standalone test. Eight checks passed and the live chat case skipped.
+- 2026-11-30. Separated Playwright and eval test discovery, removed the live tag, and reused the saved E17 result. Eight read-only tests passed, the smoke skipped by default, and Promptfoo scored a saved sample.

@@ -5,7 +5,7 @@ const cases = loadCaptureCases(approvedRun).filter(scenario => scenario.id !== c
 
 for (const scenario of cases) {
   for (let trial = 1; trial <= scenario.trials; trial++) {
-    test(`${scenario.id} attempt ${trial}`, { tag: '@live' }, async ({ page }) => {
+    test(`${scenario.id} attempt ${trial}`, async ({ page }) => {
       if (!approvedRun) {
         test.skip(true, 'Use the local interactive eval:capture command.');
         return;

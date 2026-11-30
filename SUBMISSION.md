@@ -51,11 +51,11 @@ Playwright runs read-only regression against the direct Zillow ACE URL. Check th
 
 Happy covers core journeys that warrant a hotfix if broken. Critical covers urgent regressions. General covers broader regression. Run Happy after local changes, Happy + Critical before and after merge, and all three nightly.
 
-The initial-view spec skips the live Happy test by default. The approved smoke command runs it once and saves the response as E17 for evaluation.
+The initial-view spec skips the live Happy test by default. The approved smoke command runs it once and saves the response as E17. The eval suite reuses that response for scoring.
 
 ## Part 3. Chat eval design and results
 
-The golden set has **18 cases and 20 planned browser sessions**. Reserve up to 22 of the exercise’s chat sessions because a follow-up may create a separate entry. E16 uses three fresh sessions. The two follow-up cases try both turns in the same browser context. The sample spans common visitor intent, a product boundary, wording variation, and higher-impact failures.
+The golden set has **18 cases across 20 attempts**, including E17 from the Playwright smoke. Capture the other 19 attempts in the eval suite. Reserve up to 21 new submissions after the smoke because a follow-up may create a separate entry. E16 uses three fresh sessions. The two follow-up cases try both turns in the same browser context. The sample spans common visitor intent, a product boundary, wording variation, and higher-impact failures.
 
 **Scoring and threshold.** Each automated check earns one point. A trial passes when all its automated checks pass and, where required, a reviewer passes it. A reviewer checks whether it directly addresses the request, makes materially accurate claims against the listed source, handles privacy and compliance appropriately, and presents the answer and next step clearly. A material error or missing required behavior fails the trial. Reviewers use screenshots for presentation and transcripts for content. E17 uses automated scoring only and measures time to the first visible answer. Its 20-second limit is provisional for this exercise.
 

@@ -9,12 +9,8 @@ const primaryLinks = [
   { name: /^Contact sales\b/, destination: salesUrl },
 ];
 
-test.beforeEach(async ({ page }, info) => {
-  if (info.tags.includes('@live') || info.tags.includes('@mobile')) return;
-  await openACE({ page });
-});
-
 test('Rental Solutions opens with the role picker and primary links', { tag: '@happy' }, async ({ page }) => {
+  await openACE({ page });
   await expect(page.getByRole('heading', { name: 'Rental property solutions for every portfolio size' })).toBeVisible();
   await expect(page.getByRole('group', { name: 'See how Rentals Network can help you most' })).toBeVisible();
 
@@ -26,22 +22,23 @@ test('Rental Solutions opens with the role picker and primary links', { tag: '@h
   }
 });
 
-test('Guest sends a first chat message and gets a visible reply without an error', { tag: ['@happy', '@live'] }, async ({ page }) => {
-  if (!approvedRun) {
-    test.skip(true, 'Use the local interactive eval:smoke command.');
+test('Guest sends a first chat message and gets a visible reply without an error', { tag: '@happy' }, async ({ page }) => {
+  if (!approvedRun || process.env.ACE_CHAT_SMOKE !== '1') {
+    test.skip(true, 'Use the local interactive test:chat command.');
     return;
   }
 
   const scenario = loadCaptureCases(approvedRun).find(item => item.id === chatSmokeId);
   if (!scenario) {
-    test.skip(true, 'The live smoke case is outside this eval selection.');
-    return;
+    throw new Error('The smoke dataset is missing E17.');
   }
 
+  test.setTimeout(90_000);
   await captureCase(page, scenario, 1, approvedRun);
 });
 
 test('Clicking a primary hero link starts navigation to its URL', { tag: '@critical' }, async ({ page, context }) => {
+  await openACE({ page });
   const hero = page.locator('#section-landing_page__hero');
   for (const { name, destination } of primaryLinks) {
     const link = hero.getByRole('link', { name });
@@ -58,6 +55,7 @@ test('Clicking a primary hero link starts navigation to its URL', { tag: '@criti
 });
 
 test('Guest can expand and collapse the pricing FAQ', { tag: '@general' }, async ({ page }) => {
+  await openACE({ page });
   const name = 'Does it cost money to list a rental?';
   const question = page.getByRole('button', { name, exact: true });
   const answer = page.getByRole('region', { name, exact: true });
@@ -71,11 +69,13 @@ test('Guest can expand and collapse the pricing FAQ', { tag: '@general' }, async
 });
 
 test('Guest cannot send an empty chat message', { tag: '@general' }, async ({ page }) => {
+  await openACE({ page });
   await expect(page.getByRole('textbox', { name: chat.input, exact: true })).toHaveValue('');
   await expect(page.getByRole('button', { name: chat.send, exact: true })).toBeDisabled();
 });
 
 test('Initial ACE view is scanned for accessibility findings', { tag: '@general' }, async ({ page }, info) => {
+  await openACE({ page });
   await expect(page.getByRole('heading', { name: 'Frequently asked questions', exact: true })).toBeVisible();
   const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   await info.attach('axe-results', { body: JSON.stringify(result), contentType: 'application/json' });
