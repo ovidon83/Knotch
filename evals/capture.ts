@@ -2,7 +2,7 @@ import { appendFileSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, type Page } from '@playwright/test';
 import { Chat } from '../tests/pages/chat';
-import { openACE } from '../tests/support/setup';
+import { openLiveChat } from '../tests/support/setup';
 
 type CaptureCase = { id: string; turns: string[]; trials: number };
 
@@ -21,7 +21,7 @@ export async function captureCase(page: Page, scenario: CaptureCase, trial: numb
   const chat = new Chat(page);
   let sessionStarted = false;
   try {
-    const response = await openACE(page);
+    const response = await openLiveChat(page);
     expect(response?.ok(), `ACE navigation returned HTTP ${response?.status() ?? 'unknown'}`).toBe(true);
     await expect(chat.input).toBeEditable();
     record('sessions.jsonl', { id: scenario.id, trial, at: new Date().toISOString() });

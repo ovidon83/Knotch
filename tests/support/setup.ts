@@ -9,7 +9,7 @@ export function openACE(page: Page) {
 
 export async function openLiveChat(page: Page) {
   // Send can become enabled before ACE finishes setting up the guest session.
-  await Promise.all([
+  const [, navigation] = await Promise.all([
     page.waitForResponse(response => {
       const url = new URL(response.url());
       return url.hostname === 'identitytoolkit.googleapis.com'
@@ -18,4 +18,5 @@ export async function openLiveChat(page: Page) {
     }),
     openACE(page),
   ]);
+  return navigation;
 }

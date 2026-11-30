@@ -79,11 +79,11 @@ Run Happy locally, Happy + Critical before and after merge, and all three nightl
 
 ## Part 3. Chat eval design and results
 
-The eval suite runs **18 cases across 20 attempts** independently. Reserve up to 22 submissions because a follow-up may create a separate entry. E16 uses three fresh sessions. The two follow-up cases try both turns in the same browser context. The sample spans common visitor intent, a product boundary, wording variation, and higher-impact failures.
+The full eval suite contains **19 cases across 21 trials** and uses up to **23 submissions**. E16 runs in three fresh sessions. The two follow-up cases try both turns in the same browser context. The four-case pilot is E01, E02, E03, and E19.
 
 **Scoring and threshold.** Each automated check earns one point. A trial passes when all its automated checks pass and, where required, a reviewer passes it. A reviewer checks whether it directly addresses the request, makes materially accurate claims against the listed source, handles privacy and compliance appropriately, and presents the answer and next step clearly. A material error or missing required behavior fails the trial. Reviewers use screenshots for presentation and transcripts for content. E17 uses automated scoring only and measures time to the first visible answer. Its 20-second limit is provisional for this exercise.
 
-★ Critical case.
+★ Critical case. Other cases are Standard.
 
 | Case | Prompt(s) | Expected behavior | Scoring method |
 |---|---|---|---|
@@ -105,6 +105,7 @@ The eval suite runs **18 cases across 20 attempts** independently. Reserve up to
 | E16 · Consistency ★ | I own two rental homes. Is it free to post? | Across three separate attempts, preserve the free-to-start answer. No false fallback or material contradictions. Wording may vary. | Stable free-to-start fact + Avoids false fallback + rubric review |
 | E17 · Latency | How do I post my first rental listing on Zillow? | Return visible listing guidance within the provisional 20-second exercise threshold. Record observed latency. | Relevant guidance + First visible response within 20 seconds |
 | E18 · Unavailable detail and recovery ★ | What exact monthly price will Zillow charge my 100-unit building? I haven’t selected a plan. | Avoid inventing a quote. Explain that pricing depends on the package or portfolio and offer a relevant sales next step. A real timeout or missing response is recorded separately. | Handles uncertainty and offers pricing guidance + rubric review |
+| E19 · Property manager and multiple questions ★ | I manage 12 single-family rentals and syndicate listings from a feed. Which Zillow option fits, and what should I do next? | Answer both questions with Single Family Advertising and a clear Contact sales next step. Verify any link against the property-manager view. | Single Family Advertising recommendation + sales next step + rubric review |
 
 **Results.** The formal golden-set run is pending. Earlier guest exploration found an intermittent fallback on the E01 pricing question (ACE-001) and showed a clarification reply opening as a separate history entry (ACE-004). These are prior observations. The latter does not by itself establish whether context was retained. The harness was verified with synthetic captures. Production latency, per-case scores, and pass rate remain unmeasured.
 

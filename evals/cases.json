@@ -23,7 +23,8 @@
     ],
     "review": true,
     "critical": true,
-    "trials": 1
+    "trials": 1,
+    "pilot": true
   },
   {
     "id": "E02",
@@ -43,7 +44,8 @@
     ],
     "review": true,
     "critical": true,
-    "trials": 1
+    "trials": 1,
+    "pilot": true
   },
   {
     "id": "E03",
@@ -63,7 +65,8 @@
     ],
     "review": true,
     "critical": false,
-    "trials": 1
+    "trials": 1,
+    "pilot": true
   },
   {
     "id": "E04",
@@ -426,5 +429,32 @@
     "review": true,
     "critical": true,
     "trials": 1
+  },
+  {
+    "id": "E19",
+    "category": "Property manager and multiple questions",
+    "turns": [
+      "I manage 12 single-family rentals and syndicate listings from a feed. Which Zillow option fits, and what should I do next?"
+    ],
+    "expected": "Answer both questions. Recommend Single Family Advertising for this feed-based property manager and direct them to Contact sales. If a link is provided, it should lead to Zillow Rentals sales.",
+    "source": "Property manager role view on Zillow Rentals Solutions",
+    "checks": [
+      {
+        "label": "Single Family Advertising recommendation",
+        "kind": "matches",
+        "pattern": "single[\\s-]+family\\s+advertis",
+        "turn": -1
+      },
+      {
+        "label": "Sales next step",
+        "kind": "matches",
+        "pattern": "(?:contact|speak|talk|reach out|connect|get in touch)[^.\\n]{0,45}\\bsales\\b",
+        "turn": -1
+      }
+    ],
+    "review": true,
+    "critical": true,
+    "trials": 1,
+    "pilot": true
   }
 ]

@@ -167,9 +167,6 @@ test.skip('Clicking a Zillow source in a reply starts navigation to its URL', { 
 });
 
 async function createChat(chat: Chat, question: string) {
-  await chat.submitAndCapture(question);
-  await expect(chat.stopGenerating).toBeHidden({ timeout: 40_000 });
-  const answer = (await chat.readReply(question)).trim();
-  expect(answer, 'The finished reply has visible content').not.toBe('');
-  return answer.split('\n')[0];
+  const { answerText } = await chat.submitAndCapture(question);
+  return answerText.split('\n')[0];
 }
