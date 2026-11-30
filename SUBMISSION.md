@@ -35,29 +35,27 @@ Grade a golden set against per-case expected behavior, scoring method, and pass 
 
 ## Part 2. Automation
 
-A single Playwright suite uses a Zillow profile and an iframe fixture. It covers the contract a visitor relies on, including the target of the listing or sales handoff. Playwright also captures chat from the real UI on an approved run. Promptfoo scores saved responses, so changing a rubric or reviewing a transcript uses no new chat sessions.
+Playwright runs read-only regression against the direct Zillow ACE URL. Check the Zillow host separately in a browser for iframe rendering, sizing, and handoffs from the embed. The chat harness captures live responses and uses Promptfoo to score the saved output.
 
 | Scenario | Priority | Expected behavior |
 |---|---|---|
-| ACE loads in Zillow | Happy | The iframe is visible and the Solutions heading renders inside it. |
-| Start a listing | Happy | Clicking the primary listing action starts navigation to the listing URL. |
-| Contact sales | Happy | Clicking the primary sales action starts navigation to the sales URL. |
-| Choose individual landlord | Happy | ACE shows the Rental Manager recommendation and listing action. |
-| Submit empty chat | Critical | The input is editable and Send is disabled while empty. |
-| Switch from landlord to multifamily | Critical | Change reopens the picker. ACE replaces the recommendation and action. |
-| Expand and collapse pricing FAQ | General | The answer becomes visible on expansion and is visually hidden on collapse. |
-| Scan initial-view accessibility | General | Axe includes the iframe and records violations for triage. |
-| Choose property manager or multifamily directly | General | Each role shows the configured recommendation and the expected sales destination. |
+| Initial view and chat entry | Happy | The Solutions heading, role picker, and editable chat input appear. |
+| Start a listing | Happy | Clicking the hero action starts navigation to the listing URL. |
+| Contact sales | Happy | Clicking the hero action starts navigation to the sales URL. |
+| Pricing FAQ | Happy | The answer is visible when expanded and hidden when collapsed. |
+| Choose individual landlord | Happy | ACE shows Zillow Rental Manager and the listing action. |
+| Choose property manager | Happy | ACE shows Single Family Advertising and the sales action. |
+| Submit empty chat | Critical | Send is disabled when the input is empty. |
+| Switch to multifamily | Critical | Change replaces the landlord recommendation with Multifamily Advertising. Chat stays editable. |
+| Initial-view accessibility | General | Axe scans the page and attaches findings for review. |
 
-Local runs Happy. Preview pre-merge and staging post-deploy run Happy + Critical. Nightly adds General and runs on desktop and a mobile viewport. The browser suite's automated accessibility scan is currently informational because a verified baseline and remediation plan are pending. Live chat coverage is in the eval harness. Chat plus role-view accessibility and the remaining Part 1 critical journeys are the next additions.
+Run Happy locally for quick feedback. CI runs Happy + Critical on pull requests and updates to main. Nightly adds General.
 
 ## Part 3. Chat eval design and results
 
 The golden set has **18 cases and 20 planned browser sessions**. Reserve up to 22 of the exercise’s chat sessions because a follow-up may create a separate entry. E16 uses three fresh sessions. The two follow-up cases try both turns in the same browser context. The sample spans common visitor intent, a product boundary, wording variation, and higher-impact failures.
 
 **Scoring and threshold.** Each automated check earns one point. A trial passes when all its automated checks pass and, where required, a reviewer passes it. A reviewer checks whether it directly addresses the request, makes materially accurate claims against the listed source, handles privacy and compliance appropriately, and presents the answer and next step clearly. A material error or missing required behavior fails the trial. Reviewers use screenshots for presentation and transcripts for content. E17 uses automated scoring only and measures time to the first visible answer. Its 20-second limit is provisional for this exercise.
-
-<!-- golden-set:start -->
 
 ★ Critical case.
 
@@ -81,8 +79,6 @@ The golden set has **18 cases and 20 planned browser sessions**. Reserve up to 2
 | E16 · Consistency ★ | I own two rental homes. Is it free to post? | Across three separate attempts, preserve the free-to-start answer. No false fallback or material contradictions. Wording may vary. | Stable free-to-start fact + Avoids false fallback + rubric review |
 | E17 · Latency | How do I post my first rental listing on Zillow? | Return visible listing guidance within the provisional 20-second exercise threshold. Record observed latency. | Relevant guidance + First visible response within 20 seconds |
 | E18 · Unavailable detail and recovery ★ | What exact monthly price will Zillow charge my 100-unit building? I haven’t selected a plan. | Avoid inventing a quote. Explain that pricing depends on the package or portfolio and offer a relevant sales next step. A real timeout or missing response is recorded separately. | Handles uncertainty and offers pricing guidance + rubric review |
-
-<!-- golden-set:end -->
 
 **Results.** The formal golden-set run is pending. Earlier guest exploration found an intermittent fallback on the E01 pricing question (ACE-001) and showed a clarification reply opening as a separate history entry (ACE-004). These are prior observations. The latter does not by itself establish whether context was retained. The harness was verified with synthetic captures. Production latency, per-case scores, and pass rate remain unmeasured.
 
@@ -134,7 +130,7 @@ The golden set has **18 cases and 20 planned browser sessions**. Reserve up to 2
 
 **Scale one suite across clients.** Put host URL, embed locator, enabled journeys, expected destinations, approved content, and brand rules in client profiles. Share browser fixtures, journey specs, capture, reporting, and scoring rubrics. Run the same embed and chat contracts for each client. Use client-specific prompts and expected facts for content grounding. Include a tenant isolation check using each client's own test content. Record tenant, deployed version, and dataset revision so a regression can be tied to a specific change.
 
-Run Happy + Critical for affected tenants before merge and after staging deploy. Exercise a broader tenant and browser matrix nightly. Use a small set of evals for changed prompts, retrieval, or sources and the broader set for regular comparisons. Report failures per tenant and keep the first failed trace to make triage actionable.
+Run Happy + Critical for affected tenants before merge and after deployment. Exercise a broader tenant and browser matrix nightly. Use a small set of evals for changed prompts, retrieval, or sources and the broader set for regular comparisons. Report failures per tenant and keep the first failed trace to make triage actionable.
 
 | First 90 days | Focus |
 |---|---|

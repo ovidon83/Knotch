@@ -24,7 +24,7 @@ async function main() {
   const terminal = createInterface({ input: process.stdin, output: process.stdout });
   let approval;
   try {
-    approval = await terminal.question(`Run ${sessions} scenarios with up to ${submissions} prompt submissions on production Zillow? Type yes to approve: `);
+    approval = await terminal.question(`Run ${sessions} scenarios with up to ${submissions} prompt submissions on the direct Zillow ACE site? Type yes to approve: `);
   } finally {
     terminal.close();
   }
@@ -38,7 +38,7 @@ async function main() {
   const snapshot = JSON.stringify(selected, null, 2);
   writeFileSync(join(run, 'cases.json'), `${snapshot}\n`);
   writeFileSync(join(run, 'run.json'), JSON.stringify({
-    target: 'Zillow production guest UI',
+    target: 'Direct Zillow ACE guest UI',
     startedAt: new Date().toISOString(),
     plannedSessions: sessions,
     maxSubmissions: submissions,

@@ -1,10 +1,10 @@
-import { expect, type FrameLocator } from '@playwright/test';
-import type { ClientProfile } from './zillow';
+import { expect, type Page } from '@playwright/test';
+import { chat } from './zillow';
 
-export async function submitAndCapture(ace: FrameLocator, chat: ClientProfile['chat'], prompt: string) {
-  const input = ace.getByRole('textbox', { name: chat.input, exact: true });
-  const send = ace.getByRole('button', { name: chat.send, exact: true });
-  const question = ace.getByRole('heading', { name: prompt, exact: true });
+export async function submitAndCapture(page: Page, prompt: string) {
+  const input = page.getByRole('textbox', { name: chat.input, exact: true });
+  const send = page.getByRole('button', { name: chat.send, exact: true });
+  const question = page.getByRole('heading', { name: prompt, exact: true });
 
   await expect(question).toBeHidden();
   await input.fill(prompt);
