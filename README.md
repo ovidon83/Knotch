@@ -22,11 +22,11 @@ The Playwright suite targets the direct Zillow ACE URL. The first live chat chec
 
 Open the latest local report with `npx playwright show-report`.
 
-The specs cover the initial view, role-based views, and chat controls. The [checklist](SUBMISSION.md#part-2-automation) lists the expected behavior. The live history tests use real ACE replies and create only the history that each case needs, in fresh browser contexts. Keep shared Zillow labels and expected destinations in `tests/support/zillow.ts`. The Zillow host iframe is a separate manual check.
+The specs cover the initial view, role-based views, and chat controls. The [checklist](SUBMISSION.md#part-2-automation) lists the expected behavior. Page objects in `tests/pages/` own locators and shared UI actions. Specs keep the sample data and assertions. Shared Zillow expectations and destinations live in `tests/support/zillow.ts`. The Zillow host iframe is a separate manual check.
 
 ### Live chat browser checks
 
-After confirming approval and the remaining session count, temporarily change the selected live cases from `test.skip` to `test`. Run them locally with `npm run test:all -- tests/chat.spec.ts --timeout=120000` and restore the skips before committing. A full run of the eight live cases uses up to 15 chat submissions and one offline attempt. The source-link case needs the live answer to provide a Zillow link.
+After confirming approval and the remaining session count, temporarily change the selected live cases from `test.skip` to `test`. Run locally with `npm run test:all -- --timeout=120000` and restore the skips before committing. The first-chat check and eight history cases use up to 16 live submissions and one offline attempt. Each test creates its own chats. The source-link case needs the live answer to provide a Zillow link.
 
 ## Chat evals
 

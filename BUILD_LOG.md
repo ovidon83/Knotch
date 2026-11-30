@@ -16,3 +16,5 @@
 - 2026-11-30. Combined the chat controls and history specs, removed chat interception, and verified that the default browser suite passes with live cases skipped.
 - 2026-11-30. Flattened the chat spec and marked each live case with plain `test.skip`. TypeScript passed. The chat spec had two passing read-only tests and eight skipped live tests.
 - 2026-11-30. Added the visible empty-state assertion to Clear all. Confirmed the empty-state copy in a fresh ACE view, and passed TypeScript and both read-only chat checks. All live chat cases remained skipped.
+- 2026-11-30. Moved the three ACE views to page objects and reused Chat in eval capture. TypeScript passed, Playwright reported 14 passed and nine live cases skipped, and eval discovery found all 20 attempts.
+- 2026-11-30. Restored one guest-readiness wait for six chat scenarios. The single live run passed New chat, Delete, Clear all, and Back. It reached the reply checks for Reopen and Source link. Adjusted those checks from the traces and verified TypeScript and the read-only chat checks. Offline recovery and scrolling remain skipped.
