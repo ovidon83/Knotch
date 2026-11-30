@@ -75,7 +75,7 @@ test.skip('Deleting one chat keeps the other chat in history', { tag: '@critical
   await expect(sidebar.getByRole('button', { name: first, exact: true })).toBeVisible();
 });
 
-test.skip('Clear all removes the saved entries', { tag: '@critical' }, async ({ page }) => {
+test.skip('Clear all removes the saved entries and shows the empty state', { tag: '@critical' }, async ({ page }) => {
   await openLiveChat({ page });
   await getReply(page, first);
   await getReply(page, second);
@@ -87,6 +87,8 @@ test.skip('Clear all removes the saved entries', { tag: '@critical' }, async ({ 
   await expect(sidebar.getByRole('button', { name: first, exact: true })).toBeHidden();
   await expect(sidebar.getByRole('button', { name: second, exact: true })).toBeHidden();
   await expect(clearAll).toBeHidden();
+  await expect(page.getByRole('dialog', { name: chat.history, exact: true })
+    .getByText('What would you like to know?', { exact: true })).toBeVisible();
 });
 
 test.skip('Chat shows an error offline and can recover after reconnecting', { tag: '@critical' }, async ({ page, context }) => {
