@@ -12,7 +12,15 @@ npx playwright install chromium
 npm test
 ```
 
-`npm test` runs the full read-only suite against the direct Zillow ACE URL. For quick feedback, run `npm test -- --grep @happy`. CI runs Happy + Critical on pull requests and pushes to main, and the full suite nightly. Open the HTML report with `npx playwright show-report`.
+All commands run read-only checks against the direct Zillow ACE URL.
+
+| When | Command | Coverage |
+|---|---|---|
+| Local, after a change | `npm test` | Happy |
+| Before and after merge | `npm run test:release` | Happy + Critical |
+| Nightly or full local run | `npm run test:all` | Happy + Critical + General |
+
+Open the latest local report with `npx playwright show-report`.
 
 The specs assert visitor outcomes. Primary links are clicked and their navigation requests checked. The destination responses are intercepted. Axe findings are attached to the report for review. The Zillow host embed is a separate manual integration check.
 

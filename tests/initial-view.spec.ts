@@ -25,7 +25,7 @@ test('Guest can reach Contact sales from the hero', { tag: '@happy' }, async ({ 
   await expectHandoff(link, 'https://www.zillow.com/rentals-network/contact-sales/');
 });
 
-test('Guest can expand and collapse the pricing FAQ', { tag: '@happy' }, async ({ page }) => {
+test('Guest can expand and collapse the pricing FAQ', { tag: '@general' }, async ({ page }) => {
   const name = 'Does it cost money to list a rental?';
   const question = page.getByRole('button', { name, exact: true });
   const answer = page.getByRole('region', { name, exact: true });
@@ -38,7 +38,7 @@ test('Guest can expand and collapse the pricing FAQ', { tag: '@happy' }, async (
   await expect(answer).toBeHidden();
 });
 
-test('Guest cannot send an empty chat message', { tag: '@critical' }, async ({ page }) => {
+test('Guest cannot send an empty chat message', { tag: '@general' }, async ({ page }) => {
   await expect(page.getByRole('textbox', { name: chat.input, exact: true })).toHaveValue('');
   await expect(page.getByRole('button', { name: chat.send, exact: true })).toBeDisabled();
 });
