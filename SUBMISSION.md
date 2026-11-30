@@ -14,7 +14,7 @@
 |---|---|
 | Initial view | **Happy** · ACE renders with the expected primary links. Verify the Zillow host and iframe manually. **Critical** · Primary links navigate correctly. Visitors can reach core controls on mobile. **General** · Pricing FAQ, baseline accessibility scan, and keyboard access to the role picker. **Manual/Later** · Check focus, screen-reader behavior, and wider device coverage. |
 | Role-based views | **Happy** · Each role opens its own view from the initial picker. **Critical** · Change switches roles and preserves chat access. Each role shows the right recommendation and primary link. **General** · Switch back to an earlier role, select a role by keyboard, and reach its action on mobile. **Manual/Later** · Explore focus after switching and broader device coverage. |
-| ACE Chat | **Happy** · First message gets a visible reply in an opt-in run. **Critical** · Verify New chat, reopening history, Delete, Clear all, and request recovery with controlled conversations and failures. **General** · Blank input, drawer keyboard access, longer histories, Back, and displayed response controls. **Manual/Later** · Explore screen-reader announcements and unusual layouts. **Evals** · Grade answer relevance, grounding, context, privacy, compliance, consistency, tone, and presentation. |
+| ACE Chat | **Happy** · First message gets a visible reply in the skipped live smoke scenario. **Critical** · Verify New chat, reopening history, Delete, Clear all, and request recovery with controlled conversations and failures. **General** · Blank input, drawer keyboard access, longer histories, Back, and displayed response controls. **Manual/Later** · Explore screen-reader announcements and unusual layouts. **Evals** · Grade answer relevance, grounding, context, privacy, compliance, consistency, tone, and presentation. |
 
 Use repeatable assertions where failure would block the visitor or send them to the wrong place. Use evals to judge answers across acceptable wording and layouts. Keep keyboard and screen-reader walkthroughs, unfamiliar layouts, and exploratory error recovery manual, where observing the flow matters. Add broader cross-browser coverage and visual comparisons after the main flows are reliable.
 
@@ -35,13 +35,13 @@ Grade a golden set against per-case expected behavior, scoring method, and pass 
 
 ## Part 2. Automation
 
-Playwright runs read-only regression against the direct Zillow ACE URL. Check the Zillow host separately in a browser for iframe rendering, sizing, and handoffs from the embed. The chat harness captures live responses and uses Promptfoo to score the saved output.
+Playwright runs regression against the direct Zillow ACE URL. It supplies controlled responses and a simulated failure for chat UI tests. Check the Zillow host separately in a browser for iframe rendering, sizing, and handoffs from the embed. The chat harness captures live responses and uses Promptfoo to score the saved output.
 
 ### Initial view
 
 | Priority | Scenario | Expected behavior |
 |---|---|---|
-| Happy | ACE opens with its primary controls | Direct ACE renders the opening view, role picker, and listing and sales links. Verify the same entry through the real Zillow iframe manually. |
+| Happy | ACE opens with its primary controls | Direct ACE renders the hero, role picker, comparison, Rental Manager overview, video control, FAQ, chat input, and primary links. Verify the same entry through the real Zillow iframe manually. |
 | Critical | Primary links navigate | Clicking listing or sales starts navigation to the expected URL. |
 | Critical | Core controls are reachable on mobile | At a touch viewport, a visitor can reach a role option and focus chat. |
 | General | Pricing FAQ expands and collapses | The answer is visible when open and visually hidden when closed. |
@@ -63,19 +63,19 @@ Playwright runs read-only regression against the direct Zillow ACE URL. Check th
 
 | Priority | Scenario | Expected behavior |
 |---|---|---|
-| Happy | First chat message gets a reply | One message produces a visible reply without a technical error. Runs only with local opt-in. |
-| Critical | New chat starts fresh | A new conversation starts with an empty composer while earlier entries remain in history. **Planned.** |
-| Critical | History reopens the matching answer | Selecting an earlier item restores its question and answer. **Planned.** |
-| Critical | Delete affects only the selected chat | The selected entry disappears and the others remain. **Planned.** |
-| Critical | Clear all empties history | All test-owned entries are removed and the empty state appears. **Planned.** |
-| Critical | A failed request offers recovery | The visitor gets a clear error and can try again. **Planned.** |
+| Happy | First chat message gets a reply | One message produces a visible reply without a technical error. Skipped. |
+| Critical | New chat starts fresh | A new conversation starts with an empty composer while earlier entries remain in history. |
+| Critical | History reopens the matching answer | Selecting an earlier item restores its question and answer. |
+| Critical | Delete affects only the selected chat | The selected entry disappears and the others remain. |
+| Critical | Clear all empties history | All test-owned entries are removed and the empty state appears. |
+| Critical | A failed request offers recovery | The visitor gets a clear error and can try again. |
 | General | Empty and whitespace-only drafts | Send stays disabled. |
 | General | History drawer keyboard access | Tab reaches the enabled New chat and Close controls. Enter closes the drawer. |
-| General | Longer history stays usable | An older entry can be reached and selected by scrolling. **Planned.** |
-| General | Back returns to the previous view | The visitor can leave an answer view and return to the prior surface. **Planned.** |
-| General | Displayed response controls work | A source or suggested topic performs its expected action when selected. **Planned.** |
+| General | Longer history stays usable | An older entry can be reached and selected by scrolling. |
+| General | Back returns to the previous view | The visitor can leave an answer view and return to the prior surface. |
+| General | Displayed response controls work | Clicking a source link in a controlled reply starts navigation to its expected URL. |
 
-Run Happy locally, Happy + Critical before and after merge, and all three nightly. Planned chat cases require controlled conversations or failures in an approved environment. The eval suite separately assesses answer quality.
+Run Happy locally, Happy + Critical before and after merge, and all three nightly. Playwright intercepts chat requests and supplies test-only responses for history and recovery. The live first-chat smoke stays skipped. The eval suite separately assesses answer quality.
 
 ## Part 3. Chat eval design and results
 

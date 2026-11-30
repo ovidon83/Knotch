@@ -5,6 +5,8 @@ export const primaryLinks = {
   sales: { name: /^Contact sales\b/, destination: 'https://www.zillow.com/rentals-network/contact-sales/' },
 };
 
+export const initialHeading = 'Rental property solutions for every portfolio size';
+export const faqHeading = 'Frequently asked questions';
 export const heroSelector = '#section-landing_page__hero';
 export const rolePickerName = 'See how Rentals Network can help you most';
 export const roles = {

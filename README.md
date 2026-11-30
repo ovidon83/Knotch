@@ -12,7 +12,7 @@ npx playwright install chromium
 npm test
 ```
 
-The Playwright suite targets the direct Zillow ACE URL. The first-chat check skips by default and in CI.
+The Playwright suite targets the direct Zillow ACE URL. The first live chat check is skipped.
 
 | When | Command | Coverage |
 |---|---|---|
@@ -22,9 +22,7 @@ The Playwright suite targets the direct Zillow ACE URL. The first-chat check ski
 
 Open the latest local report with `npx playwright show-report`.
 
-The specs cover the initial view, role-based views, and chat controls. The [checklist](SUBMISSION.md#part-2-automation) lists the expected behavior and planned scenarios. Keep shared Zillow labels and expected destinations in `tests/support/zillow.ts`. The Zillow host iframe is a separate manual check.
-
-To include the first-chat check in an approved local Playwright run, set `ACE_RUN_BROWSER_CHAT=1` and `ACE_LIVE_SESSIONS_REMAINING` to the verified remaining count, then run the usual `npm test` command. The check uses one submission and verifies a visible reply without a technical error.
+The specs cover the initial view, role-based views, and chat controls. The [checklist](SUBMISSION.md#part-2-automation) lists the expected behavior. The history tests run against the real ACE UI with local chat responses and a simulated service failure. Playwright intercepts the chat requests before they reach the model. Keep shared Zillow labels and expected destinations in `tests/support/zillow.ts`. The Zillow host iframe is a separate manual check.
 
 ## Chat evals
 
