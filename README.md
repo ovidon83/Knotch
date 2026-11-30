@@ -26,7 +26,7 @@ The specs cover the initial view, role-based views, and chat controls. The [chec
 
 ### Live chat browser checks
 
-For an approved end-of-exercise verification, set `ACE_RUN_LIVE_CHAT_TESTS=1`, set `ACE_LIVE_SESSIONS_REMAINING` to the verified remaining count (at least 16), and run `npm run test:all -- tests/chat.spec.ts` locally. The eight live tests use up to 15 new chat submissions and one offline attempt. The source-link case needs the live answer to provide a Zillow link.
+After confirming approval and the remaining session count, temporarily change the selected live cases from `test.skip` to `test`. Run them locally with `npm run test:all -- tests/chat.spec.ts --timeout=120000` and restore the skips before committing. A full run of the eight live cases uses up to 15 chat submissions and one offline attempt. The source-link case needs the live answer to provide a Zillow link.
 
 ## Chat evals
 
