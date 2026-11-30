@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import { chat } from './zillow';
 
 export async function submitAndCapture(page: Page, prompt: string) {
@@ -18,19 +18,23 @@ export async function submitAndCapture(page: Page, prompt: string) {
   // Capture the first visible result for this question. Content quality is scored separately.
   let answerText = '';
   await expect.poll(async () => {
-    answerText = await question.evaluate(node => {
-      const answerText = (start: Element | null): string => {
-        const parts: string[] = [];
-        for (let item = start; item; item = item.nextElementSibling) {
-          if (item instanceof HTMLElement && item.innerText.trim()) parts.push(item.innerText.trim());
-        }
-        return parts.join('\n');
-      };
-      return answerText(node.nextElementSibling) || answerText(node.parentElement?.nextElementSibling ?? null);
-    });
+    answerText = await readVisibleReply(question);
     return answerText.trim();
   }, { timeout: 10_000, message: 'Visible answer content follows the submitted question' }).not.toBe('');
   expect(answerText, 'ACE returns a reply rather than a technical error')
     .not.toMatch(/^(?:error(?:[:.!]|$)|something went wrong\b|an (?:unexpected )?error occurred\b|failed to (?:load|generate)\b)/i);
   return { prompt, answerText, elapsedMs: Math.round(performance.now() - started) };
+}
+
+export async function readVisibleReply(question: Locator) {
+  return question.evaluate(node => {
+    const answerText = (start: Element | null): string => {
+      const parts: string[] = [];
+      for (let item = start; item; item = item.nextElementSibling) {
+        if (item instanceof HTMLElement && item.innerText.trim()) parts.push(item.innerText.trim());
+      }
+      return parts.join('\n');
+    };
+    return answerText(node.nextElementSibling) || answerText(node.parentElement?.nextElementSibling ?? null);
+  });
 }

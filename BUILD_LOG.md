@@ -13,3 +13,4 @@
 - 2026-11-30. Decoupled the browser first-chat check from eval capture. The browser suite passed eight checks and skipped first chat by default. Eval discovery found all 20 attempts, and offline scoring passed with a saved sample.
 - 2026-11-30. Aligned Playwright coverage with the three component areas. Verified 3 Happy, 4 Critical, and 8 General scenarios against the checklist. The full local run passed 14 checks and skipped the live chat check.
 - 2026-11-30. Expanded the initial-view Happy checks, simplified the live skip, and added eight controlled chat scenarios against the real ACE UI. Verified history, navigation, and recovery with fixture responses. No live prompts were sent.
+- 2026-11-30. Combined the chat controls and history specs, removed chat interception, and verified that the default browser suite passes with live cases skipped.
