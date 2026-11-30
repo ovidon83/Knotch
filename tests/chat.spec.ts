@@ -1,12 +1,13 @@
-import { expect, test, type Page } from '@playwright/test';
-import { readVisibleReply, submitAndCapture } from './support/chat';
-import { mobileDevice, openACE, openLiveChat } from './support/fixtures';
-import { chat, initialHeading } from './support/zillow';
+import { expect, test } from '@playwright/test';
+import { Chat } from './pages/chat';
+import { InitialView } from './pages/initial-view';
+import { mobileDevice, openACE } from './support/setup';
 
 test('Send is disabled for empty and whitespace-only drafts', { tag: '@general' }, async ({ page }) => {
-  await openACE({ page });
-  const input = page.getByRole('textbox', { name: chat.input, exact: true });
-  const send = page.getByRole('button', { name: chat.send, exact: true });
+  await openACE(page);
+  const chat = new Chat(page);
+  const input = chat.input;
+  const send = chat.sendButton;
 
   await expect(input).toHaveValue('');
   await expect(send).toBeDisabled();
@@ -19,15 +20,16 @@ test('Send is disabled for empty and whitespace-only drafts', { tag: '@general' 
 test('Chat history drawer controls are reachable by keyboard', { tag: ['@general', '@mobile'] }, async ({ browser }) => {
   const page = await browser.newPage(mobileDevice);
   try {
-    await openACE({ page });
-    await page.getByRole('textbox', { name: chat.input, exact: true }).tap();
-    const history = page.getByRole('dialog', { name: chat.history, exact: true });
+    await openACE(page);
+    const chat = new Chat(page);
+    await chat.input.tap();
+    const history = chat.view;
     await expect(history).toBeVisible();
 
     await page.keyboard.press('Tab');
-    await expect(history.getByRole('button', { name: 'New chat', exact: true, disabled: false })).toBeFocused();
+    await expect(chat.drawerNewChat).toBeFocused();
     await page.keyboard.press('Tab');
-    await expect(history.getByRole('button', { name: 'Close your history', exact: true })).toBeFocused();
+    await expect(chat.closeHistory).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(history).toBeHidden();
   } finally {
@@ -35,122 +37,122 @@ test('Chat history drawer controls are reachable by keyboard', { tag: ['@general
   }
 });
 
-const first = 'How do I post a rental listing on Zillow?';
-const second = 'How do I screen applicants in Zillow Rental Manager?';
+const listingQuestion = 'How do I post a rental listing on Zillow?';
+const screeningQuestion = 'How do I screen applicants in Zillow Rental Manager?';
 
 test.skip('New chat clears the current answer and preserves earlier history', { tag: '@critical' }, async ({ page }) => {
-  await openLiveChat({ page });
-  await getReply(page, first);
-  const sidebar = history(page);
+  await openACE(page);
+  const chat = new Chat(page);
+  await createChat(chat, listingQuestion);
 
-  await sidebar.getByRole('button', { name: 'New chat', exact: true }).click();
+  await chat.newChat.click();
 
-  await expect(composer(page)).toHaveValue('');
-  await expect(questionHeading(page, first)).toBeHidden();
-  await expect(sidebar.getByRole('button', { name: first, exact: true })).toBeVisible();
+  await expect(chat.input).toHaveValue('');
+  await expect(chat.question(listingQuestion)).toBeHidden();
+  await expect(chat.historyEntry(listingQuestion)).toBeVisible();
 });
 
 test.skip('Selecting an older entry reopens its matching question and answer', { tag: '@critical' }, async ({ page }) => {
-  await openLiveChat({ page });
-  const firstReply = await getReply(page, first);
-  await getReply(page, second);
+  await openACE(page);
+  const chat = new Chat(page);
+  const firstReply = await createChat(chat, listingQuestion);
+  await createChat(chat, screeningQuestion);
 
-  await history(page).getByRole('button', { name: first, exact: true }).click();
+  await chat.historyEntry(listingQuestion).click();
 
-  const reopened = questionHeading(page, first);
+  const reopened = chat.question(listingQuestion);
   await expect(reopened).toBeVisible();
-  await expect.poll(() => readVisibleReply(reopened)).toContain(firstReply);
-  await expect(questionHeading(page, second)).toBeHidden();
+  await expect.poll(() => chat.readReply(listingQuestion)).toContain(firstReply);
+  await expect(chat.question(screeningQuestion)).toBeHidden();
 });
 
 test.skip('Deleting one chat keeps the other chat in history', { tag: '@critical' }, async ({ page }) => {
-  await openLiveChat({ page });
-  await getReply(page, first);
-  await getReply(page, second);
-  const sidebar = history(page);
+  await openACE(page);
+  const chat = new Chat(page);
+  await createChat(chat, listingQuestion);
+  await createChat(chat, screeningQuestion);
 
-  await sidebar.getByRole('button', { name: `Remove “${second}”`, exact: true }).click();
+  await chat.removeEntry(screeningQuestion).click();
 
-  await expect(sidebar.getByRole('button', { name: second, exact: true })).toBeHidden();
-  await expect(sidebar.getByRole('button', { name: first, exact: true })).toBeVisible();
+  await expect(chat.historyEntry(screeningQuestion)).toBeHidden();
+  await expect(chat.historyEntry(listingQuestion)).toBeVisible();
 });
 
 test.skip('Clear all removes the saved entries and shows the empty state', { tag: '@critical' }, async ({ page }) => {
-  await openLiveChat({ page });
-  await getReply(page, first);
-  await getReply(page, second);
-  const sidebar = history(page);
-  const clearAll = sidebar.getByRole('button', { name: 'Clear all', exact: true });
+  await openACE(page);
+  const chat = new Chat(page);
+  await createChat(chat, listingQuestion);
+  await createChat(chat, screeningQuestion);
+  const clearAll = chat.clearAll;
 
   await clearAll.click();
 
-  await expect(sidebar.getByRole('button', { name: first, exact: true })).toBeHidden();
-  await expect(sidebar.getByRole('button', { name: second, exact: true })).toBeHidden();
+  await expect(chat.historyEntry(listingQuestion)).toBeHidden();
+  await expect(chat.historyEntry(screeningQuestion)).toBeHidden();
   await expect(clearAll).toBeHidden();
-  await expect(page.getByRole('dialog', { name: chat.history, exact: true })
-    .getByText('What would you like to know?', { exact: true })).toBeVisible();
+  await expect(chat.emptyState).toBeVisible();
 });
 
 test.skip('Chat shows an error offline and can recover after reconnecting', { tag: '@critical' }, async ({ page, context }) => {
-  await openLiveChat({ page });
-  const notifications = page.getByRole('region', { name: /Notifications/ });
-  const error = notifications.getByText('Conversation failed', { exact: true });
+  await openACE(page);
+  const chat = new Chat(page);
 
   await context.setOffline(true);
   try {
-    await composer(page).fill(first);
-    await page.getByRole('button', { name: chat.send, exact: true }).click();
-    await expect(error).toBeVisible();
+    await chat.input.fill(listingQuestion);
+    await chat.sendButton.click();
+    await expect(chat.failure).toBeVisible();
   } finally {
     await context.setOffline(false);
   }
 
-  await notifications.getByRole('button', { name: 'Close toast', exact: true }).click();
-  await history(page).getByRole('button', { name: 'New chat', exact: true }).click();
-  await getReply(page, first);
-  await expect(error).toBeHidden();
+  await chat.closeToast.click();
+  await chat.newChat.click();
+  await createChat(chat, listingQuestion);
+  await expect(chat.failure).toBeHidden();
 });
 
 test.skip('A visitor can scroll to and reopen an older chat', { tag: '@general' }, async ({ page }) => {
-  await openLiveChat({ page });
+  await openACE(page);
+  const chat = new Chat(page);
   test.setTimeout(300_000);
   await page.setViewportSize({ width: 1280, height: 390 });
-  const firstReply = await getReply(page, first);
+  const firstReply = await createChat(chat, listingQuestion);
   for (const question of [
     'How can I update the rent on my listing?',
     'Can I add a 3D tour to a rental listing?',
     'How do I collect rent through Zillow?',
     'Can I use Zillow to create a lease?',
   ]) {
-    await getReply(page, question);
+    await createChat(chat, question);
   }
 
-  const older = history(page).getByRole('button', { name: first, exact: true });
+  const older = chat.historyEntry(listingQuestion);
   await expect(older).not.toBeInViewport();
   await older.scrollIntoViewIfNeeded();
   await expect(older).toBeInViewport();
   await older.click();
 
-  await expect.poll(() => readVisibleReply(questionHeading(page, first))).toContain(firstReply);
+  await expect.poll(() => chat.readReply(listingQuestion)).toContain(firstReply);
 });
 
 test.skip('Back closes the chat view and leaves history accessible', { tag: '@general' }, async ({ page }) => {
-  await openLiveChat({ page });
-  await getReply(page, first);
-  const sidebar = history(page);
+  await openACE(page);
+  const chat = new Chat(page);
+  await createChat(chat, listingQuestion);
 
-  await sidebar.getByRole('button', { name: 'Back', exact: true }).click();
+  await chat.back.click();
 
-  await expect(sidebar).toBeHidden();
-  await expect(page.getByRole('heading', { name: initialHeading, exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: /^Open your history/ })).toBeVisible();
+  await expect(chat.sidebar).toBeHidden();
+  await expect(new InitialView(page).heading).toBeVisible();
+  await expect(chat.openHistory).toBeVisible();
 });
 
 test.skip('Clicking a Zillow source in a reply starts navigation to its URL', { tag: '@general' }, async ({ page, context }) => {
-  await openLiveChat({ page });
-  await getReply(page, 'How do I post my first rental listing? Please link to the official Zillow instructions.');
-  const source = page.getByRole('dialog', { name: chat.history, exact: true })
-    .getByRole('link').and(page.locator('a[href^="https://www.zillow.com/"]')).first();
+  await openACE(page);
+  const chat = new Chat(page);
+  await createChat(chat, 'How do I post my first rental listing? Please link to the official Zillow instructions.');
+  const source = chat.zillowSource;
   await expect(source, 'The real reply includes an official Zillow link').toBeVisible();
 
   const href = await source.getAttribute('href');
@@ -163,23 +165,10 @@ test.skip('Clicking a Zillow source in a reply starts navigation to its URL', { 
   await expect.poll(() => navigationStarted, { message: 'The source starts navigation to its URL' }).toBe(true);
 });
 
-function history(page: Page) {
-  return page.getByRole('complementary', { name: chat.history, exact: true });
-}
-
-function composer(page: Page) {
-  return page.getByRole('textbox', { name: chat.input, exact: true });
-}
-
-function questionHeading(page: Page, question: string) {
-  return page.getByRole('heading', { name: question, exact: true });
-}
-
-async function getReply(page: Page, question: string) {
-  await submitAndCapture(page, question);
-  const view = page.getByRole('dialog', { name: chat.history, exact: true });
-  await expect(view.getByRole('status').filter({ hasText: /Generating/i, visible: true })).toHaveCount(0);
-  const answer = (await readVisibleReply(questionHeading(page, question))).trim();
+async function createChat(chat: Chat, question: string) {
+  await chat.submitAndCapture(question);
+  await expect(chat.generating).toBeHidden();
+  const answer = (await chat.readReply(question)).trim();
   expect(answer, 'The finished reply has visible content').not.toBe('');
   return answer.split('\n')[0];
 }
