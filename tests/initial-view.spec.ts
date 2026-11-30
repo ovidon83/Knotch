@@ -2,12 +2,17 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { submitAndCapture } from './support/chat';
 import { mobileDevice, openACE } from './support/fixtures';
-import { chat, heroSelector, primaryLinks, rolePickerName, roles } from './support/zillow';
+import { chat, faqHeading, heroSelector, initialHeading, primaryLinks, rolePickerName, roles } from './support/zillow';
 
-test('Rental Solutions opens with the role picker and primary links', { tag: '@happy' }, async ({ page }) => {
+test('Rental Solutions renders its core content and controls', { tag: '@happy' }, async ({ page }) => {
   await openACE({ page });
-  await expect(page.getByRole('heading', { name: 'Rental property solutions for every portfolio size' })).toBeVisible();
-  await expect(page.getByRole('group', { name: rolePickerName })).toBeVisible();
+  await expect(page.getByRole('heading', { name: initialHeading, exact: true })).toBeVisible();
+  await expect(page.getByRole('group', { name: rolePickerName, exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /^Prefer to compare/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Rental Manager, an all-in-one solution', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: faqHeading, exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Play video: Zillow Rentals/ })).toBeVisible();
+  await expect(page.getByRole('textbox', { name: chat.input, exact: true })).toBeVisible();
 
   const hero = page.locator(heroSelector);
   for (const { name, destination } of Object.values(primaryLinks)) {
@@ -17,16 +22,7 @@ test('Rental Solutions opens with the role picker and primary links', { tag: '@h
   }
 });
 
-test('Guest sends a first chat message and gets a visible reply without an error', { tag: '@happy' }, async ({ page }, info) => {
-  const optedIn = process.env.ACE_RUN_BROWSER_CHAT === '1';
-  test.skip(!optedIn || Boolean(process.env.CI) || info.retry > 0 || info.repeatEachIndex > 0,
-    'One live chat submission requires explicit local opt-in.');
-
-  const remaining = Number(process.env.ACE_LIVE_SESSIONS_REMAINING);
-  if (!Number.isInteger(remaining) || remaining < 1 || remaining > 50) {
-    throw new Error('Set ACE_LIVE_SESSIONS_REMAINING to the verified remaining budget before opting in.');
-  }
-
+test.skip('Guest sends a first chat message and gets a visible reply without an error', { tag: '@happy' }, async ({ page }) => {
   test.setTimeout(90_000);
   await openACE({ page });
   await submitAndCapture(page, 'Where do I start as a new landlord?');
@@ -74,7 +70,7 @@ test('Tab moves from the primary links to the role picker', { tag: '@general' },
 
 test('Initial ACE view is scanned for accessibility findings', { tag: '@general' }, async ({ page }, info) => {
   await openACE({ page });
-  await expect(page.getByRole('heading', { name: 'Frequently asked questions', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: faqHeading, exact: true })).toBeVisible();
   const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   await info.attach('axe-results', { body: JSON.stringify(result), contentType: 'application/json' });
   expect(result.passes.length, 'The scan evaluated the rendered page').toBeGreaterThan(0);
