@@ -48,8 +48,8 @@ export class Chat {
     return this.view.getByText('What would you like to know?', { exact: true });
   }
 
-  get generating() {
-    return this.view.getByRole('status').filter({ hasText: /Generating/i, visible: true });
+  get stopGenerating() {
+    return this.page.getByRole('button', { name: 'Stop generating', exact: true });
   }
 
   private get notifications() {
@@ -67,6 +67,10 @@ export class Chat {
   get zillowSource() {
     return this.view.getByRole('link')
       .and(this.page.locator('a[href^="https://www.zillow.com/"]')).first();
+  }
+
+  get sources() {
+    return this.view.getByRole('button', { name: /show the pages this comes from/i }).first();
   }
 
   question(prompt: string) {

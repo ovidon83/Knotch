@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { Chat } from './pages/chat';
 import { InitialView } from './pages/initial-view';
-import { mobileDevice, openACE } from './support/setup';
+import { mobileDevice, openACE, openLiveChat } from './support/setup';
 
 test('Send is disabled for empty and whitespace-only drafts', { tag: '@general' }, async ({ page }) => {
   await openACE(page);
@@ -41,7 +41,7 @@ const listingQuestion = 'How do I post a rental listing on Zillow?';
 const screeningQuestion = 'How do I screen applicants in Zillow Rental Manager?';
 
 test.skip('New chat clears the current answer and preserves earlier history', { tag: '@critical' }, async ({ page }) => {
-  await openACE(page);
+  await openLiveChat(page);
   const chat = new Chat(page);
   await createChat(chat, listingQuestion);
 
@@ -53,7 +53,7 @@ test.skip('New chat clears the current answer and preserves earlier history', { 
 });
 
 test.skip('Selecting an older entry reopens its matching question and answer', { tag: '@critical' }, async ({ page }) => {
-  await openACE(page);
+  await openLiveChat(page);
   const chat = new Chat(page);
   const firstReply = await createChat(chat, listingQuestion);
   await createChat(chat, screeningQuestion);
@@ -67,7 +67,7 @@ test.skip('Selecting an older entry reopens its matching question and answer', {
 });
 
 test.skip('Deleting one chat keeps the other chat in history', { tag: '@critical' }, async ({ page }) => {
-  await openACE(page);
+  await openLiveChat(page);
   const chat = new Chat(page);
   await createChat(chat, listingQuestion);
   await createChat(chat, screeningQuestion);
@@ -79,7 +79,7 @@ test.skip('Deleting one chat keeps the other chat in history', { tag: '@critical
 });
 
 test.skip('Clear all removes the saved entries and shows the empty state', { tag: '@critical' }, async ({ page }) => {
-  await openACE(page);
+  await openLiveChat(page);
   const chat = new Chat(page);
   await createChat(chat, listingQuestion);
   await createChat(chat, screeningQuestion);
@@ -137,7 +137,7 @@ test.skip('A visitor can scroll to and reopen an older chat', { tag: '@general' 
 });
 
 test.skip('Back closes the chat view and leaves history accessible', { tag: '@general' }, async ({ page }) => {
-  await openACE(page);
+  await openLiveChat(page);
   const chat = new Chat(page);
   await createChat(chat, listingQuestion);
 
@@ -149,9 +149,10 @@ test.skip('Back closes the chat view and leaves history accessible', { tag: '@ge
 });
 
 test.skip('Clicking a Zillow source in a reply starts navigation to its URL', { tag: '@general' }, async ({ page, context }) => {
-  await openACE(page);
+  await openLiveChat(page);
   const chat = new Chat(page);
-  await createChat(chat, 'How do I post my first rental listing? Please link to the official Zillow instructions.');
+  await createChat(chat, listingQuestion);
+  await chat.sources.click();
   const source = chat.zillowSource;
   await expect(source, 'The real reply includes an official Zillow link').toBeVisible();
 
@@ -167,7 +168,7 @@ test.skip('Clicking a Zillow source in a reply starts navigation to its URL', { 
 
 async function createChat(chat: Chat, question: string) {
   await chat.submitAndCapture(question);
-  await expect(chat.generating).toBeHidden();
+  await expect(chat.stopGenerating).toBeHidden({ timeout: 40_000 });
   const answer = (await chat.readReply(question)).trim();
   expect(answer, 'The finished reply has visible content').not.toBe('');
   return answer.split('\n')[0];
