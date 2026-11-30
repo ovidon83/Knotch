@@ -30,5 +30,7 @@ export async function submitAndCapture(page: Page, prompt: string) {
     });
     return answerText.trim();
   }, { timeout: 10_000, message: 'Visible answer content follows the submitted question' }).not.toBe('');
+  expect(answerText, 'ACE returns a reply rather than a technical error')
+    .not.toMatch(/^(?:error(?:[:.!]|$)|something went wrong\b|an (?:unexpected )?error occurred\b|failed to (?:load|generate)\b)/i);
   return { prompt, answerText, elapsedMs: Math.round(performance.now() - started) };
 }
