@@ -22,9 +22,11 @@ All commands run read-only checks against the direct Zillow ACE URL.
 
 Open the latest local report with `npx playwright show-report`.
 
-The specs assert visitor outcomes. Happy checks that the primary hero links are visible and have the expected URLs. Critical clicks both links and checks their navigation requests. The destination responses are intercepted. Chat entry checks type without submitting. Axe findings are attached to the report for review. The Zillow host embed is a separate manual integration check.
+The specs assert visitor outcomes. Happy checks that ACE loads with the expected primary links and that typing enables Send. Critical clicks both links and checks their navigation requests. The destination responses are intercepted. The full run includes a mobile role-picker and chat check. Axe findings are attached to the report for review. The Zillow host embed is a separate manual integration check.
 
 ## Chat evals
+
+For one approved live chat smoke, set `ACE_LIVE_SESSIONS_REMAINING` and run `npm run eval:smoke`. It captures E17 once and checks that Send produces a visible reply without a technical error. It uses the same confirmation and budget guard as the golden-set run. Score the saved capture separately for relevance and latency.
 
 1. Set `ACE_LIVE_SESSIONS_REMAINING` to the verified remaining count. Run `npm run eval:capture` and confirm in the terminal. The full golden set reserves up to 22 submissions against the 50-session cap. Run a single case with `npm run eval:capture -- E01`.
 2. Run `npm run eval:score -- eval-results/<run>` to score the saved transcripts with Promptfoo. Add human verdicts to `review.json` in that folder, keyed by case and trial. Example: `{"E01:1":{"pass":true,"note":"The answer leads with free to start and correctly describes the optional boost."}}`

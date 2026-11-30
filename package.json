@@ -6,6 +6,7 @@
     "test": "playwright test --grep @happy",
     "test:release": "playwright test --grep \"@happy|@critical\"",
     "test:all": "playwright test",
+    "eval:smoke": "node evals/capture.cjs E17",
     "eval:capture": "node evals/capture.cjs",
     "eval:score": "node evals/score-run.cjs"
   },

@@ -1,26 +1,19 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { devices, expect, test, type Locator, type Page } from '@playwright/test';
 import { openACE } from './support/fixtures';
 import { chat, listingUrl, salesUrl } from './support/zillow';
 
 test.beforeEach(openACE);
 
-test('Rental Solutions loads with the role picker', { tag: '@happy' }, async ({ page }) => {
+test('Rental Solutions opens with the role picker and primary links', { tag: '@happy' }, async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Rental property solutions for every portfolio size' })).toBeVisible();
   await expect(page.getByRole('group', { name: 'See how Rentals Network can help you most' })).toBeVisible();
-});
 
-test('Primary hero actions are visible and link to the expected destinations', { tag: '@happy' }, async ({ page }) => {
   const { listing, sales } = primaryActions(page);
-
-  await test.step('Post your first listing free', async () => {
-    await expect(listing).toBeVisible();
-    await expect(listing).toHaveAttribute('href', listingUrl);
-  });
-  await test.step('Contact sales', async () => {
-    await expect(sales).toBeVisible();
-    await expect(sales).toHaveAttribute('href', salesUrl);
-  });
+  await expect(listing, 'Primary listing link is visible').toBeVisible();
+  await expect(listing, 'Primary listing link points to listing setup').toHaveAttribute('href', listingUrl);
+  await expect(sales, 'Primary sales link is visible').toBeVisible();
+  await expect(sales, 'Primary sales link points to Contact sales').toHaveAttribute('href', salesUrl);
 });
 
 test('Typing a chat message enables Send', { tag: '@happy' }, async ({ page }) => {
@@ -64,6 +57,24 @@ test('Initial ACE view is scanned for accessibility findings', { tag: '@general'
   for (const violation of result.violations) {
     info.annotations.push({ type: 'accessibility', description: violation.id });
   }
+});
+
+test.describe('Mobile initial view', () => {
+  const { viewport, deviceScaleFactor, isMobile, hasTouch, userAgent } = devices['Pixel 7'];
+  test.use({ viewport, deviceScaleFactor, isMobile, hasTouch, userAgent });
+
+  test('The role picker and chat input are reachable on mobile', { tag: '@general' }, async ({ page }) => {
+    const landlord = page.getByRole('button', { name: /individual landlord/i });
+    await landlord.scrollIntoViewIfNeeded();
+    await expect(landlord).toBeInViewport();
+
+    const input = page.getByRole('textbox', { name: chat.input, exact: true });
+    await input.tap();
+    await expect(page.getByRole('dialog', { name: 'Your history', exact: true })).toBeVisible();
+    await input.tap();
+    await expect(input).toBeFocused();
+    await expect(input).toBeInViewport();
+  });
 });
 
 function primaryActions(page: Page) {
