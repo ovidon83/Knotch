@@ -22,7 +22,7 @@ All commands run read-only checks against the direct Zillow ACE URL.
 
 Open the latest local report with `npx playwright show-report`.
 
-The specs assert visitor outcomes. Primary links are clicked and their navigation requests checked. The destination responses are intercepted. Axe findings are attached to the report for review. The Zillow host embed is a separate manual integration check.
+The specs assert visitor outcomes. Happy checks that the primary hero links are visible and have the expected URLs. Critical clicks both links and checks their navigation requests. The destination responses are intercepted. Chat entry checks type without submitting. Axe findings are attached to the report for review. The Zillow host embed is a separate manual integration check.
 
 ## Chat evals
 

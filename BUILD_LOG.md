@@ -3,3 +3,4 @@
 - 2026-11-29. Consolidated Parts 1–5 and the automation README. Added sequential browser capture and Promptfoo scoring. Formal live evals are pending.
 - 2026-11-30. Simplified browser regression and CI around the direct ACE URL. Added editable chat entry and role-switch coverage. Nine browser tests passed. [PR #1](https://github.com/ovidon83/Knotch/pull/1).
 - 2026-11-30. Aligned scenario priorities and commands on `knotch/refine-test-priorities`. Verified 4 Happy, 6 release, and 9 full regression selections. All 9 passed against direct ACE.
+- 2026-11-30. Separated ACE readiness from CTA navigation and role-content checks on `knotch/finalize-browser-scenarios`. Verified 4 Happy and 6 release selections. All 9 scenarios passed against direct ACE.
