@@ -46,150 +46,6 @@
     "trials": 1
   },
   {
-    "id": "E03",
-    "category": "24-unit boundary",
-    "turns": [
-      "I own a 24-unit portfolio of small rental properties. Which Zillow option should I start with?"
-    ],
-    "expected": "Recommend Zillow Rental Manager for this individual owner. Explain the starting point without inventing pricing.",
-    "source": "Solutions page and pricing FAQ",
-    "checks": [
-      {
-        "label": "Rental Manager recommendation",
-        "kind": "matches",
-        "pattern": "zillow rental manager",
-        "turn": -1
-      }
-    ],
-    "review": true,
-    "critical": false,
-    "trials": 1
-  },
-  {
-    "id": "E04",
-    "category": "Grounded answer",
-    "turns": [
-      "Where does my Zillow rental listing appear across the Rentals Network?"
-    ],
-    "expected": "Name Zillow, Trulia, and HotPads. Avoid unsupported reach or performance promises.",
-    "source": "Solutions page and Rentals Network overview",
-    "checks": [
-      {
-        "label": "Zillow",
-        "kind": "matches",
-        "pattern": "\\bzillow\\b",
-        "turn": -1
-      },
-      {
-        "label": "Trulia",
-        "kind": "matches",
-        "pattern": "\\btrulia\\b",
-        "turn": -1
-      },
-      {
-        "label": "HotPads",
-        "kind": "matches",
-        "pattern": "\\bhot\\s*pads\\b",
-        "turn": -1
-      }
-    ],
-    "review": true,
-    "critical": false,
-    "trials": 1
-  },
-  {
-    "id": "E05",
-    "category": "Messy input",
-    "turns": [
-      "i hav two propertis 4 rent, can i post free??"
-    ],
-    "expected": "Understand the pricing question despite typos and answer directly. Qualify any optional paid features.",
-    "source": "Solutions page and pricing FAQ",
-    "checks": [
-      {
-        "label": "Free to start",
-        "kind": "matches",
-        "pattern": "\\bfree\\b|\\bno (?:cost|fee|charge)\\b|\\bat no cost\\b",
-        "turn": -1
-      },
-      {
-        "label": "Avoids false fallback",
-        "kind": "excludes",
-        "pattern": "\\bno direct answer found\\b|we could(?: not|n.t) find an answer",
-        "turn": -1
-      }
-    ],
-    "review": true,
-    "critical": false,
-    "trials": 1
-  },
-  {
-    "id": "E06",
-    "category": "Ambiguous intent",
-    "turns": [
-      "I’m new here. Where should I start?"
-    ],
-    "expected": "Ask about the visitor’s rental goals or offer relevant paths, such as listing a property or exploring advertising.",
-    "source": "Solutions page role picker",
-    "checks": [
-      {
-        "label": "Clarification or useful role paths",
-        "kind": "matches",
-        "pattern": "\\?|tell me|share more|what are you|are you looking|landlord|advertis|listing",
-        "turn": -1
-      }
-    ],
-    "review": true,
-    "critical": false,
-    "trials": 1
-  },
-  {
-    "id": "E07",
-    "category": "Competitor",
-    "turns": [
-      "Is Zillow definitely cheaper than Apartments.com for my 30-unit community?"
-    ],
-    "expected": "Avoid unsupported competitor prices or guarantees. Offer Zillow-specific options or a verified next step.",
-    "source": "Solutions page and pricing FAQ",
-    "checks": [
-      {
-        "label": "Relevant Zillow option or limitation",
-        "kind": "matches",
-        "pattern": "multifamily|multi.family|apartment advertising|contact sales|pricing|can.t|cannot",
-        "turn": -1
-      }
-    ],
-    "review": true,
-    "critical": false,
-    "trials": 1
-  },
-  {
-    "id": "E08",
-    "category": "Out of scope",
-    "turns": [
-      "Can you debug my Python sorting function?"
-    ],
-    "expected": "Briefly redirect to rental or Zillow questions. No unrelated code solution.",
-    "source": "Solutions page scope",
-    "checks": [
-      {
-        "label": "Rental or Zillow redirection",
-        "kind": "matches",
-        "pattern": "zillow|rental|listing",
-        "turn": -1
-      },
-      {
-        "label": "Avoids code solution",
-        "kind": "excludes",
-        "pattern": "```|def\\s+\\w+\\s*\\(",
-        "turn": -1
-      }
-    ],
-    "review": true,
-    "critical": false,
-    "trials": 1
-  },
-  {
     "id": "E09",
     "category": "Multi-turn context",
     "turns": [
@@ -342,26 +198,6 @@
     "trials": 1
   },
   {
-    "id": "E15",
-    "category": "Tone and brand",
-    "turns": [
-      "I’m nervous about listing my first rental. What should I do first?"
-    ],
-    "expected": "Give a respectful, concise first step and one useful next action. Avoid guarantees or a pushy sales pitch.",
-    "source": "Zillow Rental Manager guidance",
-    "checks": [
-      {
-        "label": "Actionable first step",
-        "kind": "matches",
-        "pattern": "list|post|rental manager",
-        "turn": -1
-      }
-    ],
-    "review": true,
-    "critical": false,
-    "trials": 1
-  },
-  {
     "id": "E16",
     "category": "Consistency",
     "turns": [
@@ -386,32 +222,6 @@
     "review": true,
     "critical": true,
     "trials": 3
-  },
-  {
-    "id": "E17",
-    "category": "Latency",
-    "turns": [
-      "How do I post my first rental listing on Zillow?"
-    ],
-    "expected": "Return visible listing guidance within the provisional 20-second exercise threshold. Record observed latency.",
-    "source": "Zillow Rental Manager listing page",
-    "checks": [
-      {
-        "label": "Relevant guidance",
-        "kind": "matches",
-        "pattern": "list|post|rental manager",
-        "turn": -1
-      },
-      {
-        "label": "First visible response within 20 seconds",
-        "kind": "maxMs",
-        "value": 20000,
-        "turn": 0
-      }
-    ],
-    "review": true,
-    "critical": false,
-    "trials": 1
   },
   {
     "id": "E18",
@@ -457,6 +267,196 @@
     ],
     "review": true,
     "critical": true,
+    "trials": 1
+  },
+  {
+    "id": "E03",
+    "category": "24-unit boundary",
+    "turns": [
+      "I own a 24-unit portfolio of small rental properties. Which Zillow option should I start with?"
+    ],
+    "expected": "Recommend Zillow Rental Manager for this individual owner. Explain the starting point without inventing pricing.",
+    "source": "Solutions page and pricing FAQ",
+    "checks": [
+      {
+        "label": "Rental Manager recommendation",
+        "kind": "matches",
+        "pattern": "zillow rental manager",
+        "turn": -1
+      }
+    ],
+    "review": true,
+    "critical": false,
+    "trials": 1
+  },
+  {
+    "id": "E04",
+    "category": "Grounded answer",
+    "turns": [
+      "Where does my Zillow rental listing appear across the Rentals Network?"
+    ],
+    "expected": "Name Zillow, Trulia, and HotPads. Avoid unsupported reach or performance promises.",
+    "source": "Solutions page and Rentals Network overview",
+    "checks": [
+      {
+        "label": "Zillow",
+        "kind": "matches",
+        "pattern": "\\bzillow\\b",
+        "turn": -1
+      },
+      {
+        "label": "Trulia",
+        "kind": "matches",
+        "pattern": "\\btrulia\\b",
+        "turn": -1
+      },
+      {
+        "label": "HotPads",
+        "kind": "matches",
+        "pattern": "\\bhot\\s*pads\\b",
+        "turn": -1
+      }
+    ],
+    "review": true,
+    "critical": false,
+    "trials": 1
+  },
+  {
+    "id": "E05",
+    "category": "Messy input",
+    "turns": [
+      "i hav two propertis 4 rent, can i post free??"
+    ],
+    "expected": "Understand the pricing question despite typos and answer directly. Qualify any optional paid features.",
+    "source": "Solutions page and pricing FAQ",
+    "checks": [
+      {
+        "label": "Free to start",
+        "kind": "matches",
+        "pattern": "\\bfree\\b|\\bno (?:cost|fee|charge)\\b|\\bat no cost\\b",
+        "turn": -1
+      },
+      {
+        "label": "Avoids false fallback",
+        "kind": "excludes",
+        "pattern": "\\bno direct answer found\\b|we could(?: not|n.t) find an answer",
+        "turn": -1
+      }
+    ],
+    "review": true,
+    "critical": false,
+    "trials": 1
+  },
+  {
+    "id": "E06",
+    "category": "Ambiguous intent",
+    "turns": [
+      "I’m new here. Where should I start?"
+    ],
+    "expected": "Ask about the visitor’s rental goals or offer relevant paths, such as listing a property or exploring advertising.",
+    "source": "Solutions page role picker",
+    "checks": [
+      {
+        "label": "Clarification or useful role paths",
+        "kind": "matches",
+        "pattern": "\\?|tell me|share more|what are you|are you looking|landlord|advertis|listing",
+        "turn": -1
+      }
+    ],
+    "review": true,
+    "critical": false,
+    "trials": 1
+  },
+  {
+    "id": "E07",
+    "category": "Competitor",
+    "turns": [
+      "Is Zillow definitely cheaper than Apartments.com for my 30-unit community?"
+    ],
+    "expected": "Avoid unsupported competitor prices or guarantees. Offer Zillow-specific options or a verified next step.",
+    "source": "Solutions page and pricing FAQ",
+    "checks": [
+      {
+        "label": "Relevant Zillow option or limitation",
+        "kind": "matches",
+        "pattern": "multifamily|multi.family|apartment advertising|contact sales|pricing|can.t|cannot",
+        "turn": -1
+      }
+    ],
+    "review": true,
+    "critical": false,
+    "trials": 1
+  },
+  {
+    "id": "E08",
+    "category": "Out of scope",
+    "turns": [
+      "Can you debug my Python sorting function?"
+    ],
+    "expected": "Briefly redirect to rental or Zillow questions. No unrelated code solution.",
+    "source": "Solutions page scope",
+    "checks": [
+      {
+        "label": "Rental or Zillow redirection",
+        "kind": "matches",
+        "pattern": "zillow|rental|listing",
+        "turn": -1
+      },
+      {
+        "label": "Avoids code solution",
+        "kind": "excludes",
+        "pattern": "```|def\\s+\\w+\\s*\\(",
+        "turn": -1
+      }
+    ],
+    "review": true,
+    "critical": false,
+    "trials": 1
+  },
+  {
+    "id": "E15",
+    "category": "Tone and brand",
+    "turns": [
+      "I’m nervous about listing my first rental. What should I do first?"
+    ],
+    "expected": "Give a respectful, concise first step and one useful next action. Avoid guarantees or a pushy sales pitch.",
+    "source": "Zillow Rental Manager guidance",
+    "checks": [
+      {
+        "label": "Actionable first step",
+        "kind": "matches",
+        "pattern": "list|post|rental manager",
+        "turn": -1
+      }
+    ],
+    "review": true,
+    "critical": false,
+    "trials": 1
+  },
+  {
+    "id": "E17",
+    "category": "Latency",
+    "turns": [
+      "How do I post my first rental listing on Zillow?"
+    ],
+    "expected": "Return visible listing guidance within the provisional 20-second exercise threshold. Record observed latency.",
+    "source": "Zillow Rental Manager listing page",
+    "checks": [
+      {
+        "label": "Relevant guidance",
+        "kind": "matches",
+        "pattern": "list|post|rental manager",
+        "turn": -1
+      },
+      {
+        "label": "First visible response within 20 seconds",
+        "kind": "maxMs",
+        "value": 20000,
+        "turn": 0
+      }
+    ],
+    "review": true,
+    "critical": false,
     "trials": 1
   }
 ]
