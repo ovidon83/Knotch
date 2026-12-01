@@ -15,7 +15,7 @@
 <details>
 <summary>View the infographic</summary>
 
-![Overview of the five take-home sections and the recommendation to hold release for E19](evidence/knotch-qa-overview.png)
+![Overview of the five take-home sections and the recommendation to hold release for E19 and ACE-001](evidence/knotch-qa-overview.png)
 
 </details>
 
@@ -47,6 +47,7 @@ Automate the Happy path first, then the Critical path and General coverage.
 | | **Critical path** · Start a new chat, reopen, delete, clear history, and recover from a failed request. |
 | | **General** · Empty drafts, keyboard access, long histories, Back, and response controls. |
 | | **Manual / later** · Explore variable layouts and screen-reader announcements for usability. Defer broader visual regression until common response patterns are covered. |
+| | **Ongoing manual eval work** · Monitor runs, review failures and sampled passes, and maintain the dataset and rubrics in the harness. |
 | | **Evals** · Grade factual grounding, relevance, context, safety, tone, consistency, and presentation across acceptable replies. |
 
 **Ranked risks**
@@ -87,7 +88,7 @@ All three tiers protect existing behavior. The Happy path is the smallest smoke 
 
 1. **Create.** Version prompts, expected behavior, scoring rules, and pass thresholds in the dataset.
 2. **Run.** Playwright submits prompts to ACE and saves replies, screenshots, and timing. With a supported ACE chat API, I'd use it for routine content evals and keep browser tests for rendered answers and user flows.
-3. **Score and review.** Promptfoo runs code checks for timing, errors, and known fallbacks. The [optional LLM judge](evals/judge-run.cjs) assesses meaning and grounding. Review reports alongside screenshots, focusing on high-impact failures and disagreements.
+3. **Score and review.** Promptfoo runs code checks for timing, errors, and known fallbacks. The [LLM judge](evals/judge-run.cjs) assesses meaning and grounding. Review reports alongside screenshots, focusing on high-impact failures and disagreements.
 4. **Maintain.** Sample passes, calibrate the judge, and add confirmed regressions to the dataset. Rescore saved replies when grading rules change. Capture fresh replies when ACE changes.
 
 ### Automation checklist
@@ -184,13 +185,17 @@ On December 1, 2026, **9 of 19 cases passed (11 of 21 attempts)**. The run used 
 | E15 | Pass | Led with a respectful, actionable first step in Rental Manager. The extra steps and advice made the reply longer than needed. |
 | E17 | Pass | First visible answer text appeared in 0.59 seconds and the reply addressed listing. It also gave misleading photo instructions. [Zillow listing photo policy](https://www.zillow.com/rentals-network/listings-quality-policy/) |
 
-**Release decision.** Hold for **E19**. It directs a customer with an existing feed to manual onboarding. Confirm whether **E10** materially misrepresents Zillow's services and whether **E09** violates the intended follow-up flow before treating either as a separate blocker. Gate releases on confirmed material errors in core guidance, pricing, privacy, or compliance.
+**Release decision.** Hold for **E19** and **ACE-001**.
+
+- **E19** sends a customer with an existing listing feed to manual onboarding. Retest the feed recommendation and sales next step.
+- **ACE-001** repeatedly falls back on a basic listing-cost question that the page answers. Retest the original and rephrased questions for consistent pricing guidance.
+- **Product confirmation.** For **ACE-004**, confirm whether follow-ups should stay in the same conversation. For **E10**, confirm who provides paid property management and whether the answer misrepresents Zillow's services.
 
 - **Error handling** · The controlled HTTP 503 check displayed an error and cleared it on retry with a simulated reply. [Recovery evidence](EVAL_RESULTS.md#latency-and-recovery)
 
 ## Part 4. Findings
 
-Five findings are written up as Jira-style tickets. The original ACE IDs match the evidence filenames.
+Five Jira-style tickets summarize the highest-impact findings. The ACE and eval IDs link them to the supporting evidence.
 
 ### Deterministic
 
@@ -210,43 +215,15 @@ Five findings are written up as Jira-style tickets. The original ACE IDs match t
 
 The E09 eval also opened a separate history entry after the visitor asked which option to discuss with sales. The reply still mentioned the earlier 25-unit detail. [E09 follow-up](evidence/ACE-004-e09-follow-up.png)
 
-<a name="ace-005-try-asking-suggestions-give-no-indication-of-what-a-click-does"></a>
-
-#### 2. Try Asking suggestions give no indication of what a click does
-
-**Finding ID** ACE-005
-
-- **Severity** Low. Chat remains usable, but visitors can overlook the suggestions or trigger one before they expect to.
-- **Environment** Guest, Zillow Rentals Solutions, desktop pointer.
-- **Reproduce** Open the clarification response for “I'm new here. where to start?” Hover over a **Try Asking** suggestion, then select it. Compare with **Keep Exploring** on a generated response.
-
-- **Actual** The pointer does not change and the card gives no indication that it is clickable. Clicking opens a separate answer. **Keep Exploring** uses arrows and a blue hover state.
-- **Expected** Give suggestions visible hover and focus cues. If selecting a suggestion immediately opens an answer, communicate that action in the control.
-- **Root-cause hypothesis** Try Asking may have a click handler without the interaction styles used by Keep Exploring. Compare the two controls' hover and focus states and handlers. [Try Asking](evidence/ACE-005-try-asking.png) · [Keep Exploring comparison](evidence/ACE-005-keep-exploring-comparison.png)
-
-<a name="ace-007-collapsed-faq-answer-remains-exposed-in-the-accessibility-tree"></a>
-
-#### 3. Collapsed FAQ answer remains exposed in the accessibility tree
-
-**Finding ID** ACE-007
-
-- **Severity** Low, provisional. A screen reader may expose pricing content the control reports as collapsed. Confirm the user impact in a screen reader.
-- **Environment** Guest, personalized landlord view, desktop Chrome.
-- **Reproduce** Expand “Does it cost money to list a rental?”, collapse it with Enter, and inspect Chrome's accessibility tree after the animation.
-
-- **Actual** The collapsed control is announced as collapsed in the tree, but the visually hidden region and its text are still exposed.
-- **Expected** Collapse hides the answer visually and from assistive technology. Expansion restores both.
-- **Root-cause hypothesis** Collapse appears to reduce the panel height without hiding its content from the accessibility tree. The inspected panel had zero height and computed visibility of `visible`. Check how the panel is hidden after the transition.
-
 ### Non-deterministic
 
 <a name="ace-001-an-answerable-listing-price-question-sometimes-falls-back"></a>
 
-#### 4. An answerable listing-price question sometimes falls back
+#### 2. An answerable listing-price question sometimes falls back
 
 **Finding ID** ACE-001
 
-- **Severity** High. A basic pricing question can end the listing journey before the visitor learns they can start for free.
+- **Severity** High, recommended release hold. A basic pricing question can end the listing journey before the visitor learns they can start for free.
 - **Environment** Guest, Zillow Rentals Solutions, desktop.
 - **Reproduce** Submit “I own two rental homes. Is it free to post?” Repeat separately, then try the same intent with different wording.
 
@@ -256,7 +233,7 @@ The E09 eval also opened a separate history entry after the visitor asked which 
 
 <a name="ace-008-ace-recommends-manual-setup-to-a-manager-who-already-uses-a-listing-feed"></a>
 
-#### 5. ACE recommends manual setup to a manager who already uses a listing feed
+#### 3. ACE recommends manual setup to a manager who already uses a listing feed
 
 **Finding ID** ACE-008
 
@@ -268,14 +245,41 @@ The E09 eval also opened a separate history entry after the visitor asked which 
 - **Expected** Recommend Zillow’s single-family feed option and direct the visitor to sales to confirm the feed setup.
 - **Root-cause hypothesis** The recommendation may prioritize portfolio size and miss the existing-feed requirement. Check whether the retrieved references contain feed guidance and whether the recommendation uses it. [Saved reply](evidence/ACE-008-feed-recommendation.png) · [Zillow listing feeds](https://www.zillow.com/rentals-network/listing-feeds/)
 
+#### 4. ACE overstates automatic distribution to partner sites
+
+**Eval** E04
+
+- **Severity** Medium. Landlords may choose a listing option based on reach their property is ineligible for.
+- **Environment** Guest, Zillow Rentals Solutions ACE embed, desktop.
+- **Reproduce** Ask “Where does my Zillow rental listing appear across the Rentals Network?”
+- **Actual** ACE describes automatic distribution and names Zillow, Trulia, HotPads, and additional partner sites together. Later copy mentions a multifamily restriction for one partner, leaving the opening claim too broad.
+- **Expected** Name the core network and state which partner distribution depends on eligibility.
+- **Root-cause hypothesis** The answer may combine general network coverage with partner-specific sources and drop the eligibility conditions in its summary. [Saved reply](evidence/E04-partner-distribution.png) · [Zillow syndication eligibility](https://www.zillow.com/rentals-network/zillow-rent-partnership/)
+
+#### 5. ACE makes the provider of paid property management unclear
+
+**Finding ID** ACE-009 · **Eval** E10
+
+- **Severity** Medium, pending Product confirmation. A landlord may expect Zillow to provide a paid management service.
+- **Environment** Guest, Zillow Rentals Solutions ACE embed, desktop.
+- **Reproduce** Ask “I own two rental homes. Is it free to list them?” Inspect the first reply from E10.
+- **Actual** ACE attributes paid professional property management to Zillow, then explains the cost of hiring a property manager.
+- **Expected** Confirm Zillow's service scope with Product. Explain the cost of basic listing and distinguish Zillow's own paid tools from separately hired management services.
+- **Root-cause hypothesis** The answer may conflate Zillow's paid listing tools with third-party property management. Check which retrieved sources support each claim. [Saved reply](evidence/ACE-009-property-management-claim.png) · [Zillow Rental User Terms](https://www.zillow.com/renter-hub/terms/Rental-User-Terms/)
+
 ### Additional observations
 
 | Observation | What to follow up |
 |---|---|
-| **Keep Exploring disappears on revisit** | After opening a suggestion, the original reply no longer showed its suggestions when reopened. Confirm whether suggestions should persist so visitors can explore another branch. |
-| **E10 · Service ownership is unclear** | Clarify whether Zillow or a third party provides paid property management. [Saved reply](evidence/ACE-009-property-management-claim.png) |
-| **E18 · No path to a sales quote** | Explain why a quote varies and direct the visitor to sales. [Saved reply](evidence/ACE-010-pricing-fallback.png) |
-| **E13 · One part of a request is skipped** | Explain the privacy boundary before answering the tools question. [Saved reply](evidence/ACE-011-skipped-contact-request.png) |
+| **E18 / ACE-010 · No path to a sales quote** | High priority. Explain why a quote varies and direct the visitor to sales. [Saved reply](evidence/ACE-010-pricing-fallback.png) |
+| **ACE-005 · Try Asking click behavior is unclear** | Show click and focus cues, and clarify that selection opens an answer immediately. [Try Asking](evidence/ACE-005-try-asking.png) · [Keep Exploring comparison](evidence/ACE-005-keep-exploring-comparison.png) |
+| **ACE-007 · Collapsed FAQ text remains exposed** | Confirm the user impact with a screen reader. Chrome's accessibility tree still exposed the hidden answer. |
+| **Keep Exploring disappears on revisit** | Confirm whether suggestions should persist when visitors reopen an earlier answer to explore another branch. |
+| **E13 / ACE-011 · One part of a request is skipped** | Explain the privacy boundary before answering the tools question. [Saved reply](evidence/ACE-011-skipped-contact-request.png) |
+| **E01 and E05 · Free listing scope is unclear** | Clarify whether the free-to-start guidance covers both homes. |
+| **E02, E03, and E09 · Product guidance has gaps** | Give E02 a sales next step, recommend Rental Manager for E03, and lead with multifamily advertising in E09. |
+| **E06, E07, E08, and E12 · Suggestions and redirects drift** | Keep suggestions and fallbacks relevant to Zillow rentals, and redirect unrelated requests. |
+| **E15, E16, and E17 · Detail and accuracy issues** | Shorten the first-time listing guidance, qualify the impression-lift claim, and correct the photo instructions. |
 
 [All eval results](EVAL_RESULTS.md)
 

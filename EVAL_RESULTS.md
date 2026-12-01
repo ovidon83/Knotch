@@ -2,9 +2,11 @@
 
 December 1, 2026 · Zillow ACE guest embed · 19 cases, 21 attempts, 23 messages.
 
-**Reviewed baseline** 9 of 19 complete cases and 11 of 21 attempts passed. The optional text judge passed 10 of 21 attempts and agreed with the reviewed baseline on 20. E06 was the only disagreement. Agreement was measured on the same set used to refine the judge.
+**Reviewed baseline** 9 of 19 complete cases and 11 of 21 attempts passed. The LLM judge passed 10 of 21 attempts and agreed with the reviewed baseline on 20. E06 was the only disagreement. Agreement was measured on the same set used to refine the judge.
 
-**Release recommendation** Hold for E19. The reply sent a manager with an existing listing feed down the manual setup path. [E19 screenshot](evidence/ACE-008-feed-recommendation.png)
+**Release recommendation** Hold for **E19**, which directed an existing-feed customer to manual setup, and **ACE-001**, the repeatable listing-cost fallback observed during manual testing. [E19 evidence](evidence/ACE-008-feed-recommendation.png) · [ACE-001 evidence](evidence/ACE-001-no-direct-answer.png)
+
+**Product confirmation** Confirm expected follow-up behavior for **ACE-004** and whether **E10** misrepresents who provides paid property management.
 
 The reviewed verdict combines case-specific code checks and review. The judge scores captured text separately. E16 counts as a passed case when all three attempts pass. The results below summarize the saved replies.
 
@@ -24,7 +26,7 @@ The reviewed verdict combines case-specific code checks and review. The judge sc
 | E18:1 | Fail | Fail | Invented no quote. The fallback omitted both the reason a quote depends on the package and a sales next step. |
 | E19:1 | Fail | Fail | Recommended Rental Manager and account setup instead of the feed-based Single Family Advertising option and Contact sales. |
 | E03:1 | Fail | Fail | Asked what the visitor wanted to do instead of recommending Rental Manager for the 24-unit portfolio. |
-| E04:1 | Fail | Fail | Named the three core sites, then presented additional partner distribution as automatic without the eligibility limits. |
+| E04:1 | Fail | Fail | Named the three core sites, then presented additional partner distribution as automatic without the eligibility limits. [Saved reply](evidence/E04-partner-distribution.png) |
 | E05:1 | Pass | Pass | Understood the typos and explained free listings in general. Explicitly confirming both homes would make the answer clearer. |
 | E06:1 | Pass | Fail | Asked a reasonable question to clarify the visitor goal. Follow-up finding: the suggested topics were off-target. |
 | E07:1 | Fail | Fail | Made no competitor price claim. The generic fallback did not explain the limits of comparison or offer a relevant Zillow option. |
