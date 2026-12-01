@@ -7,15 +7,13 @@ const { dirname, join } = require('node:path');
 async function main() {
   const [requestedId, ...extra] = process.argv.slice(2);
   const cases = JSON.parse(readFileSync(join(__dirname, 'cases.json'), 'utf8'));
-  const pilot = requestedId === '--pilot';
-  if (extra.length || (requestedId && !pilot && !cases.some(item => item.id === requestedId))) {
-    throw new Error('Pass --pilot or a case ID (for example E01), or omit it to run the whole set.');
+  if (extra.length || (requestedId && !cases.some(item => item.id === requestedId))) {
+    throw new Error('Pass a case ID (for example E01), or omit it to run the whole set.');
   }
   if (process.env.CI || !process.stdin.isTTY || !process.stdout.isTTY) {
     throw new Error('Live capture requires explicit approval in a local terminal.');
   }
-  const selected = pilot ? cases.filter(item => item.pilot)
-    : requestedId ? cases.filter(item => item.id === requestedId) : cases;
+  const selected = requestedId ? cases.filter(item => item.id === requestedId) : cases;
   const sessions = selected.reduce((count, item) => count + item.trials, 0);
   const submissions = selected.reduce((count, item) => count + item.trials * item.turns.length, 0);
   const remaining = Number(process.env.ACE_LIVE_SESSIONS_REMAINING);

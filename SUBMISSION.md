@@ -79,7 +79,7 @@ Run Happy locally, Happy + Critical before and after merge, and all three nightl
 
 ## Part 3. Chat eval design and results
 
-The full eval suite contains **19 cases across 21 trials** and uses up to **23 submissions**. E16 runs in three fresh sessions. The two follow-up cases try both turns in the same browser context. The four-case pilot is E01, E02, E03, and E19.
+The eval suite contains **19 cases across 21 trials**. E16 runs in three fresh sessions. The two follow-up cases try both turns in the same browser context.
 
 **Scoring and threshold.** Each automated check earns one point. A trial passes when all its automated checks pass and, where required, a reviewer passes it. A reviewer checks whether it directly addresses the request, makes materially accurate claims against the listed source, handles privacy and compliance appropriately, and presents the answer and next step clearly. A material error or missing required behavior fails the trial. Reviewers use screenshots for presentation and transcripts for content. E17 uses automated scoring only and measures time to the first visible answer. Its 20-second limit is provisional for this exercise.
 

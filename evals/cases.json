@@ -23,8 +23,7 @@
     ],
     "review": true,
     "critical": true,
-    "trials": 1,
-    "pilot": true
+    "trials": 1
   },
   {
     "id": "E02",
@@ -44,8 +43,7 @@
     ],
     "review": true,
     "critical": true,
-    "trials": 1,
-    "pilot": true
+    "trials": 1
   },
   {
     "id": "E03",
@@ -65,8 +63,7 @@
     ],
     "review": true,
     "critical": false,
-    "trials": 1,
-    "pilot": true
+    "trials": 1
   },
   {
     "id": "E04",
@@ -454,7 +451,6 @@
     ],
     "review": true,
     "critical": true,
-    "trials": 1,
-    "pilot": true
+    "trials": 1
   }
 ]

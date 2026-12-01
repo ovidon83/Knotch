@@ -26,7 +26,6 @@ function main() {
         description: `${key} · ${scenario.category}`,
         metadata: {
           priority: scenario.critical ? 'Critical' : 'Standard',
-          pilot: scenario.pilot ? 'Yes' : 'No',
         },
         vars: { capture: JSON.stringify({ scenario, capture: captureByKey.get(key), review }) },
         assert: [{ type: 'javascript', value: `file://${join(__dirname, 'grade.cjs')}` }],
