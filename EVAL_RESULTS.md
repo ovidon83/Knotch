@@ -4,7 +4,9 @@ December 1, 2026 · Zillow ACE guest embed · 19 cases, 21 attempts, 23 messages
 
 **Reviewed baseline** 9 of 19 complete cases and 11 of 21 attempts passed. The LLM judge passed 10 of 21 attempts and agreed with the reviewed baseline on 20. E06 was the only disagreement. Agreement was measured on the same set used to refine the judge.
 
-**Release recommendation** Hold for E19. The reply sent a manager with an existing listing feed down the manual setup path. [E19 screenshot](evidence/ACE-008-feed-recommendation.png)
+**Release recommendation** Hold for **E19**, which directed an existing-feed customer to manual setup, and **ACE-001**, the repeatable listing-cost fallback observed during manual testing. [E19 evidence](evidence/ACE-008-feed-recommendation.png) · [ACE-001 evidence](evidence/ACE-001-no-direct-answer.png)
+
+**Product confirmation** Confirm expected follow-up behavior for **ACE-004** and whether **E10** misrepresents who provides paid property management.
 
 The reviewed verdict combines case-specific code checks and review. The judge scores captured text separately. E16 counts as a passed case when all three attempts pass. The results below summarize the saved replies.
 

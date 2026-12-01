@@ -15,7 +15,7 @@
 <details>
 <summary>View the infographic</summary>
 
-![Overview of the five take-home sections and the recommendation to hold release for E19](evidence/knotch-qa-overview.png)
+![Overview of the five take-home sections and the recommendation to hold release for E19 and ACE-001](evidence/knotch-qa-overview.png)
 
 </details>
 
@@ -185,7 +185,11 @@ On December 1, 2026, **9 of 19 cases passed (11 of 21 attempts)**. The run used 
 | E15 | Pass | Led with a respectful, actionable first step in Rental Manager. The extra steps and advice made the reply longer than needed. |
 | E17 | Pass | First visible answer text appeared in 0.59 seconds and the reply addressed listing. It also gave misleading photo instructions. [Zillow listing photo policy](https://www.zillow.com/rentals-network/listings-quality-policy/) |
 
-**Release decision.** Hold for **E19**. It directs a customer with an existing feed to manual onboarding. Confirm whether **E10** materially misrepresents Zillow's services and whether **E09** violates the intended follow-up flow before treating either as a separate blocker. Gate releases on confirmed material errors in core guidance, pricing, privacy, or compliance.
+**Release decision.** Hold for **E19** and **ACE-001**.
+
+- **E19** sends a customer with an existing listing feed to manual onboarding. Retest the feed recommendation and sales next step.
+- **ACE-001** repeatedly falls back on a basic listing-cost question that the page answers. Retest the original and rephrased questions for consistent pricing guidance.
+- **Product confirmation.** For **ACE-004**, confirm whether follow-ups should stay in the same conversation. For **E10**, confirm who provides paid property management and whether the answer misrepresents Zillow's services.
 
 - **Error handling** · The controlled HTTP 503 check displayed an error and cleared it on retry with a simulated reply. [Recovery evidence](EVAL_RESULTS.md#latency-and-recovery)
 
@@ -247,7 +251,7 @@ The E09 eval also opened a separate history entry after the visitor asked which 
 
 **Finding ID** ACE-001
 
-- **Severity** High. A basic pricing question can end the listing journey before the visitor learns they can start for free.
+- **Severity** High, recommended release hold. A basic pricing question can end the listing journey before the visitor learns they can start for free.
 - **Environment** Guest, Zillow Rentals Solutions, desktop.
 - **Reproduce** Submit “I own two rental homes. Is it free to post?” Repeat separately, then try the same intent with different wording.
 
