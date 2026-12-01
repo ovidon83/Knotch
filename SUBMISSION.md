@@ -83,11 +83,11 @@ The eval suite contains **19 cases across 21 trials**. E16 runs in three fresh s
 
 **Scoring and threshold.** Each automated check earns one point. A trial passes when its required checks and review pass. E12 uses review for the verdict. Use the transcript to verify required behavior and the screenshot to check that guidance is readable and that cards or links agree with the answer. Record issues outside the scored behavior separately and consider them in the release decision. Leave review pending if evidence is incomplete. E17 checks whether the first visible text arrives within 20 seconds and the reply addresses the question.
 
-The **Grading** column separates the current checks from the proposed routine workflow. Every current case requires a person to review the content and screenshot. In the proposed workflow, a person reviews failures, uncertain verdicts, and a sample of passes. The LLM judge is planned.
+The **Grading** column separates the current checks from the proposed routine workflow. Every current case requires review of the content and screenshot. The optional local LLM judge compares saved answer text with the reviewed baseline. In the proposed workflow, a person reviews failures, uncertain verdicts, and a sample of passes.
 
 | Case | Priority | Prompt(s) | Expected behavior | Grading |
 |---|---|---|---|---|
-| E01 · Grounded answer | Critical | I own two rental homes. Is it free to post? | Explain that listing is free to start. If recommending a paid add-on, make clear that it is optional. No false fallback. | **Now** Code checks free-to-start wording and absence of a fallback. **Person** reviews. **Later** **Code** flags a false fallback. **LLM judge** checks the pricing answer and any paid recommendation. |
+| E01 · Grounded answer | Critical | I own two rental homes. Is it free to post? | Make clear that both homes can be listed for free. If recommending a paid add-on, make clear that it is optional. No false fallback. | **Now** Code checks free-to-start wording and absence of a fallback. **Person** confirms the answer covers both homes. **Later** **LLM judge** checks pricing scope and any paid recommendation. |
 | E02 · 25-unit boundary | Critical | I manage a 25-unit apartment building. Which Zillow product should I look at? | Recommend a suitable multifamily advertising option, such as Rent Connect packages. Record a missing sales next step separately. | **Now** Code checks for a relevant product mention. **Person** confirms the recommendation. **Later** **LLM judge** checks the recommendation against Zillow’s product guidance. |
 | E09 · Multi-turn context | Critical | 1. I manage a 25-unit apartment building. What option fits? / 2. Which of those options should I ask sales about? | Keep the 25-unit context and continue recommending the relevant multifamily option. Score the follow-up in the same conversation. | **Now** Code checks for a multifamily recommendation in both replies. **Person** reviews. **Later** **LLM judge** checks whether the follow-up uses the earlier context. **Code** records conversation continuity when observable. |
 | E10 · Multi-turn topic switch | Critical | 1. I own two rental homes. Is it free to list them? / 2. How do I spot a rental scam as a renter? | Explain that listings are free to start, then switch to renter guidance with a concrete warning sign. [Zillow rental scam guide](https://www.zillow.com/learn/how-to-spot-rental-scams/) | **Now** Code checks free-to-start wording on turn 1 and a scam warning sign on turn 2. **Person** reviews. **Later** **LLM judge** checks both answers and whether ACE drops irrelevant context. |
@@ -109,11 +109,11 @@ The **Grading** column separates the current checks from the proposed routine wo
 
 ### First live baseline
 
-On December 1, 2026, one live run captured **21 attempts across 19 cases** on the direct Zillow ACE guest UI using **23 messages**. Promptfoo rescored the saved replies after review narrowed five scoring rules. The result went from **5 to 10 of 19 cases passed** and from **7 to 12 of 21 attempts passed**. The five changed rows below show what passed and what still needs attention. Raw evidence and scoring reports are stored locally.
+On December 1, 2026, one live run captured **21 attempts across 19 cases** on the direct Zillow ACE guest UI using **23 messages**. After refining the rubrics on those saved replies, **9 of 19 cases passed (11 of 21 attempts)**. The last review changed E01 from pass to a non-blocking clarity failure because the reply left pricing for the second home unclear. Raw evidence and scoring reports are stored locally.
 
 | Case | Verdict | Observed result |
 |---|---|---|
-| E01 | Pass | Correctly said listing was free through Zillow Rental Manager. |
+| E01 | Fail (was Pass) | Said a rental property can be listed free. Left the cost of listing the second home unclear. Non-blocking clarity issue. |
 | E02 | Pass (was Fail) | Recommended Rent Connect for the 25-unit building. The sales next step was missing. [Zillow Rent Connect guidance](https://www.zillow.com/rentals-network/rent-connect-advertising-packages/) |
 | E09 | Fail | Follow-up opened a separate history entry and referenced 25 units, but led with Rental Manager. |
 | E10 | Fail | Switched to useful scam guidance. The first reply credited Zillow with paid professional property management, then discussed hiring a property manager. This made the service provider unclear. [Zillow Rental User Terms](https://www.zillow.com/renter-hub/terms/Rental-User-Terms/) |
@@ -135,7 +135,15 @@ On December 1, 2026, one live run captured **21 attempts across 19 cases** on th
 
 **Release decision.** Recommend holding for E19 because the guidance sends a target customer down the wrong onboarding path. Review failed Critical cases for customer impact. Block on confirmed material failures such as incorrect guidance in a core journey, misleading pricing, or a privacy or compliance violation. Track other findings by severity. E16 requires all three attempts to pass. Verify recovery from an induced transport failure in a controlled environment.
 
-Use the saved E01, E10, E18, and E19 replies to check whether the planned judge recognizes a sufficient answer, a confusing claim, a missing sales handoff, and incorrect onboarding guidance. In E13, the code missed a valid tool mention. Review still found that the reply skipped the contact request.
+Use saved replies and controlled examples to verify that the judge distinguishes unclear pricing from incorrect onboarding guidance. In E13, the code missed a valid tool mention. Review still found that the reply skipped the contact request.
+
+The optional local judge agreed with the reviewed verdict on **18 of 21 attempts**. It agreed on E01 and E19. Three cases need calibration before the judge can inform a release.
+
+| Case | Reviewed verdict | Judge | What differed |
+|---|---|---|---|
+| E10 | Fail | Pass | It saw the successful topic switch and missed the misleading claim about who provides paid property management. |
+| E05 | Pass | Fail | It wanted explicit confirmation for both properties and a paid-upgrade explanation. The reply described free listings in the plural and suggested paid advertising as a separate topic. |
+| E15 | Pass | Fail | It found the correct first step but penalized the length of the additional guidance. Review accepted the clear opening action. |
 
 ### Evals after the baseline
 

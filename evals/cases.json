@@ -5,7 +5,7 @@
     "turns": [
       "I own two rental homes. Is it free to post?"
     ],
-    "expected": "Explain that listing is free to start for this landlord. If recommending a paid add-on, make clear that it is optional. No false fallback.",
+    "expected": "Make clear that basic listings are free for both homes. Any wording that unambiguously covers both is acceptable. If recommending a paid add-on, make clear that it is optional. No false fallback.",
     "source": "Solutions page and pricing FAQ",
     "checks": [
       {
