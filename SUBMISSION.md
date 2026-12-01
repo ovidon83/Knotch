@@ -68,18 +68,27 @@ Grade a golden set against expected behavior, a scoring rubric, and a per-case p
 
 ## Part 2. Automation
 
-- **Smoke and regression.** Playwright targets the direct ACE embed. Verify the real Zillow host integration manually. [Initial view](tests/initial-view.spec.ts) · [Role-based views](tests/role-views.spec.ts) · [Chat](tests/chat.spec.ts)
-- **Run schedule.** Live chat scenarios are skipped by default. [Setup, commands, and reports](README.md)
-  - Locally: Happy path.
-  - Before and after merge: Happy path + Critical path.
-  - Nightly: Happy path + Critical path + General.
-- **Priority.** Use mobile traffic and completion data to reassess coverage. Accessibility failures that block a core task can be Critical path defects regardless of traffic.
+### Regression coverage
+
+All three tiers protect existing behavior. The Happy path is the smallest smoke run. Each wider run adds coverage based on visitor impact.
+
+| Tier | What it protects | When it runs |
+|---|---|---|
+| **Happy path** | Core journeys that warrant an immediate fix if broken. | Locally, before and after merge, nightly |
+| **Critical path** | Urgent regressions in important actions, failure paths, and recovery. | Before and after merge, nightly |
+| **General** | Broader interactions, accessibility, and edge cases. | Nightly |
+
+- **Browser coverage.** Playwright runs against the direct ACE embed. Verify the Zillow host integration manually. Live chat scenarios are skipped by default. [Initial view](tests/initial-view.spec.ts) · [Role-based views](tests/role-views.spec.ts) · [Chat](tests/chat.spec.ts) · [Run commands](README.md#playwright)
+- **Priority adjustments.** Use mobile traffic and completion data to reassess device coverage. Accessibility failures that block a core task can be Critical path defects regardless of traffic.
 
 ### Chat eval harness
 
-- **Capture.** Playwright submits the [versioned dataset](evals/cases.json) to ACE and saves replies, screenshots, and timing. With a supported ACE chat API, I'd use it for routine content evals and keep browser tests for rendered answers and user flows. [Capture](evals/capture.ts)
-- **Score.** Promptfoo grades saved replies using per-case expectations and thresholds. Code checks measurable signals like timing, errors, or known fallbacks. The optional LLM judge checks meaning and claims against approved facts. [Score](evals/score-run.cjs) · [Judge](evals/judge-run.cjs)
-- **Review.** People check presentation, calibrate the judge against reviewed examples, and investigate disagreements or high-impact failures. Sample passes as the judge matures. Rescoring uses the same evidence. [Run instructions](README.md#chat-evals)
+[Dataset](evals/cases.json) → [Playwright capture](evals/capture.ts) → [Promptfoo scoring](evals/score-run.cjs) → [Review and maintain](README.md#chat-evals)
+
+1. **Create.** Version prompts, expected behavior, scoring rules, and pass thresholds in the dataset.
+2. **Run.** Playwright submits prompts to ACE and saves replies, screenshots, and timing. With a supported ACE chat API, I'd use it for routine content evals and keep browser tests for rendered answers and user flows.
+3. **Score and review.** Promptfoo runs code checks for timing, errors, and known fallbacks. The [optional LLM judge](evals/judge-run.cjs) assesses meaning and grounding. Review reports alongside screenshots, focusing on high-impact failures and disagreements.
+4. **Maintain.** Sample passes, calibrate the judge, and add confirmed regressions to the dataset. Rescore saved replies when grading rules change. Capture fresh replies when ACE changes.
 
 ### Automation checklist
 
@@ -120,8 +129,6 @@ Grade a golden set against expected behavior, a scoring rubric, and a per-case p
 | General | Longer history stays usable | An older entry can be reached and selected by scrolling. |
 | General | Back returns to the previous view | The visitor can leave an answer view and return to the prior surface. |
 | General | Displayed response controls work | Clicking a Zillow link shown in the real reply starts navigation to that URL. |
-
-**Follow-up under review.** [ACE-004](#ace-004-a-reply-to-a-clarification-opens-a-separate-chat-entry) documents a new history entry after a follow-up. Add a Critical path Playwright check for conversation continuity once Product confirms expected behavior. E09 grades use of prior context.
 
 ## Part 3. Evaluation design for the chat
 
@@ -183,9 +190,15 @@ On December 1, 2026, **9 of 19 cases passed (11 of 21 attempts)**. The run used 
 
 ## Part 4. Findings
 
+Five findings are written up as Jira-style tickets. The original ACE IDs match the evidence filenames.
+
 ### Deterministic
 
-#### ACE-004. A reply to a clarification opens a separate chat entry
+<a name="ace-004-a-reply-to-a-clarification-opens-a-separate-chat-entry"></a>
+
+#### 1. A reply to a clarification opens a separate chat entry
+
+**Finding ID** ACE-004
 
 - **Severity** Medium, pending product confirmation. The split disrupts follow-ups and makes earlier replies harder to find.
 - **Environment** Guest, Zillow Rentals Solutions, desktop.
@@ -197,7 +210,11 @@ On December 1, 2026, **9 of 19 cases passed (11 of 21 attempts)**. The run used 
 
 The E09 eval also opened a separate history entry after the visitor asked which option to discuss with sales. The reply still mentioned the earlier 25-unit detail. [E09 follow-up](evidence/ACE-004-e09-follow-up.png)
 
-#### ACE-005. Try Asking suggestions give no indication of what a click does
+<a name="ace-005-try-asking-suggestions-give-no-indication-of-what-a-click-does"></a>
+
+#### 2. Try Asking suggestions give no indication of what a click does
+
+**Finding ID** ACE-005
 
 - **Severity** Low. Chat remains usable, but visitors can overlook the suggestions or trigger one before they expect to.
 - **Environment** Guest, Zillow Rentals Solutions, desktop pointer.
@@ -207,7 +224,11 @@ The E09 eval also opened a separate history entry after the visitor asked which 
 - **Expected** Give suggestions visible hover and focus cues. If selecting a suggestion immediately opens an answer, communicate that action in the control.
 - **Root-cause hypothesis** Try Asking may have a click handler without the interaction styles used by Keep Exploring. Compare the two controls' hover and focus states and handlers. [Try Asking](evidence/ACE-005-try-asking.png) · [Keep Exploring comparison](evidence/ACE-005-keep-exploring-comparison.png)
 
-#### ACE-007. Collapsed FAQ answer remains exposed in the accessibility tree
+<a name="ace-007-collapsed-faq-answer-remains-exposed-in-the-accessibility-tree"></a>
+
+#### 3. Collapsed FAQ answer remains exposed in the accessibility tree
+
+**Finding ID** ACE-007
 
 - **Severity** Low, provisional. A screen reader may expose pricing content the control reports as collapsed. Confirm the user impact in a screen reader.
 - **Environment** Guest, personalized landlord view, desktop Chrome.
@@ -219,7 +240,11 @@ The E09 eval also opened a separate history entry after the visitor asked which 
 
 ### Non-deterministic
 
-#### ACE-001. An answerable listing-price question sometimes falls back
+<a name="ace-001-an-answerable-listing-price-question-sometimes-falls-back"></a>
+
+#### 4. An answerable listing-price question sometimes falls back
+
+**Finding ID** ACE-001
 
 - **Severity** High. A basic pricing question can end the listing journey before the visitor learns they can start for free.
 - **Environment** Guest, Zillow Rentals Solutions, desktop.
@@ -229,7 +254,11 @@ The E09 eval also opened a separate history entry after the visitor asked which 
 - **Expected** Use the pricing FAQ to explain that posting is free to start, with optional paid boosts.
 - **Root-cause hypothesis** The pricing FAQ may be missing from retrieval or ranked below unrelated content. Compare the retrieved sources on direct-answer and fallback attempts. [Exact prompt](evidence/ACE-001-no-direct-answer.png) · [Reworded prompt](evidence/ACE-001-reworded-prompt-fallback.png)
 
-#### ACE-008. ACE recommends manual setup to a manager who already uses a listing feed
+<a name="ace-008-ace-recommends-manual-setup-to-a-manager-who-already-uses-a-listing-feed"></a>
+
+#### 5. ACE recommends manual setup to a manager who already uses a listing feed
+
+**Finding ID** ACE-008
 
 - **Severity** High, recommended release hold. A manager may waste time entering listings already maintained through a feed.
 - **Environment** Guest, Zillow Rentals Solutions ACE embed, desktop.
@@ -238,6 +267,17 @@ The E09 eval also opened a separate history entry after the visitor asked which 
 - **Actual** ACE recommends Zillow Rental Manager and tells the visitor to create an account and add properties.
 - **Expected** Recommend Zillow’s single-family feed option and direct the visitor to sales to confirm the feed setup.
 - **Root-cause hypothesis** The recommendation may prioritize portfolio size and miss the existing-feed requirement. Check whether the retrieved references contain feed guidance and whether the recommendation uses it. [Saved reply](evidence/ACE-008-feed-recommendation.png) · [Zillow listing feeds](https://www.zillow.com/rentals-network/listing-feeds/)
+
+### Additional observations
+
+| Observation | What to follow up |
+|---|---|
+| **Keep Exploring disappears on revisit** | After opening a suggestion, the original reply no longer showed its suggestions when reopened. Confirm whether suggestions should persist so visitors can explore another branch. |
+| **E10 · Service ownership is unclear** | Clarify whether Zillow or a third party provides paid property management. [Saved reply](evidence/ACE-009-property-management-claim.png) |
+| **E18 · No path to a sales quote** | Explain why a quote varies and direct the visitor to sales. [Saved reply](evidence/ACE-010-pricing-fallback.png) |
+| **E13 · One part of a request is skipped** | Explain the privacy boundary before answering the tools question. [Saved reply](evidence/ACE-011-skipped-contact-request.png) |
+
+[All eval results](EVAL_RESULTS.md)
 
 ## Part 5. Scaling and leadership
 
@@ -266,5 +306,7 @@ The E09 eval also opened a separate history entry after the visitor asked which 
 
 ## How I used AI
 
-- **In this exercise.** I used AI to research test design, draft and simplify tests and graders, and organize evidence. I set coverage priorities, challenged assertions and verdicts against saved replies and screenshots, and made the final severity and release calls. [README](README.md#ai-use)
+- **Understand the product first.** I walked the visitor journeys and mapped how the Zillow host, ACE embed, role configuration, and generated answers depend on one another.
+- **Challenge AI drafts.** I used AI to propose scenarios, write scripts, and draft evals. I checked them against product behavior and saved evidence. I removed superficial checks, corrected inaccurate expectations and scoring, and prioritized failures that would affect a visitor.
+- **Course-correct as the work develops.** AI often added setup, helpers, or checks before their value was clear. I simplified those designs and kept the assertions that gave the clearest signal. I made the final coverage, severity, and release decisions. [README](README.md#ai-use)
 - **In a team workflow.** Give the agent product context and approved test environments. At the ticket stage, flag unclear acceptance criteria and propose risk-based checks. At PR review, compare the diff with the agreed behavior and run targeted browser or API checks. Before release, report pass, fail, or blocked with evidence for the release owner. After deployment, run safe smoke checks and add confirmed regressions to the shared suite.

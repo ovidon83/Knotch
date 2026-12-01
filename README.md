@@ -12,13 +12,13 @@ npx playwright install chromium
 npm test
 ```
 
-The Playwright suite targets the direct Zillow ACE URL so an unrelated host-page change does not mask an ACE regression. The manual Zillow smoke check covers the real iframe, sizing, and handoffs. The smoke suite checks entry points first, and regression adds role changes, links, and accessibility. Tests that send live chat prompts are skipped by default and in CI.
+The Playwright suite targets the direct Zillow ACE URL so an unrelated host-page change does not mask an ACE regression. The manual Zillow smoke check covers the real iframe, sizing, and handoffs. All tiers are regression coverage. Happy path is the fast smoke run. Critical path adds urgent failures and recovery, and General adds broader coverage. Tests that send live chat prompts are skipped by default and in CI.
 
 | When | Command | Coverage |
 |---|---|---|
-| Local, after a change | `npm test` | Happy |
-| Before and after merge | `npm run test:release` | Happy + Critical |
-| Nightly or full local run | `npm run test:all` | Happy + Critical + General |
+| Local, after a change | `npm test` | Happy path |
+| Before and after merge | `npm run test:release` | Happy path + Critical path |
+| Nightly or full local run | `npm run test:all` | Happy path + Critical path + General |
 
 Open the latest local report with `npx playwright show-report`.
 
@@ -58,4 +58,4 @@ Promptfoo sends the saved answer text and rubric to the judge model. The command
 
 ## AI use
 
-I used Codex to draft and simplify the tests, build the Promptfoo harness, and structure the writeup. I checked the Playwright suite against ACE and verified the scoring workflow with sample transcripts. I used image generation to turn the verified submission summary into a one-page infographic.
+I learned the key visitor journeys and dependencies first, then used Codex to draft tests, graders, and documentation. I checked drafts against the product and saved evidence, corrected assumptions and scoring, and removed complexity that added little confidence. I used image generation for the overview. [How I used AI](SUBMISSION.md#how-i-used-ai)
