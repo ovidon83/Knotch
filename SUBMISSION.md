@@ -47,6 +47,7 @@ Automate the Happy path first, then the Critical path and General coverage.
 | | **Critical path** · Start a new chat, reopen, delete, clear history, and recover from a failed request. |
 | | **General** · Empty drafts, keyboard access, long histories, Back, and response controls. |
 | | **Manual / later** · Explore variable layouts and screen-reader announcements for usability. Defer broader visual regression until common response patterns are covered. |
+| | **Ongoing manual eval work** · Monitor runs, review failures and sampled passes, and maintain the dataset and rubrics in the harness. |
 | | **Evals** · Grade factual grounding, relevance, context, safety, tone, consistency, and presentation across acceptable replies. |
 
 **Ranked risks**
@@ -87,7 +88,7 @@ All three tiers protect existing behavior. The Happy path is the smallest smoke 
 
 1. **Create.** Version prompts, expected behavior, scoring rules, and pass thresholds in the dataset.
 2. **Run.** Playwright submits prompts to ACE and saves replies, screenshots, and timing. With a supported ACE chat API, I'd use it for routine content evals and keep browser tests for rendered answers and user flows.
-3. **Score and review.** Promptfoo runs code checks for timing, errors, and known fallbacks. The [optional LLM judge](evals/judge-run.cjs) assesses meaning and grounding. Review reports alongside screenshots, focusing on high-impact failures and disagreements.
+3. **Score and review.** Promptfoo runs code checks for timing, errors, and known fallbacks. The [LLM judge](evals/judge-run.cjs) assesses meaning and grounding. Review reports alongside screenshots, focusing on high-impact failures and disagreements.
 4. **Maintain.** Sample passes, calibrate the judge, and add confirmed regressions to the dataset. Rescore saved replies when grading rules change. Capture fresh replies when ACE changes.
 
 ### Automation checklist

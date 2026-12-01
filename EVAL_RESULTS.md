@@ -2,7 +2,7 @@
 
 December 1, 2026 · Zillow ACE guest embed · 19 cases, 21 attempts, 23 messages.
 
-**Reviewed baseline** 9 of 19 complete cases and 11 of 21 attempts passed. The optional text judge passed 10 of 21 attempts and agreed with the reviewed baseline on 20. E06 was the only disagreement. Agreement was measured on the same set used to refine the judge.
+**Reviewed baseline** 9 of 19 complete cases and 11 of 21 attempts passed. The LLM judge passed 10 of 21 attempts and agreed with the reviewed baseline on 20. E06 was the only disagreement. Agreement was measured on the same set used to refine the judge.
 
 **Release recommendation** Hold for E19. The reply sent a manager with an existing listing feed down the manual setup path. [E19 screenshot](evidence/ACE-008-feed-recommendation.png)
 

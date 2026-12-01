@@ -44,9 +44,9 @@ npx playwright test tests/chat.spec.ts --grep 'recovers on retry'
 
 Scoring saved replies lets you adjust the rubric and check the result against the same evidence. Promptfoo can return exit code 100 when completed cases fail. Check the saved report for individual outcomes. The [baseline results report](EVAL_RESULTS.md) is available from a fresh clone. The Promptfoo history, raw replies, and traces stay on the machine that ran the evals.
 
-### Optional local judge
+### LLM judge
 
-With Node 22.22 or later, install the optional SDK in this checkout and sign in to Codex with ChatGPT. Run the judge on the same folder you passed to `eval:score`.
+With Node 22.22 or later, install the SDK in this checkout and sign in to Codex with ChatGPT. Run the judge on the same folder you passed to `eval:score`.
 
 ```sh
 npm install --no-save --package-lock=false @openai/codex-sdk@0.169.1
