@@ -13,8 +13,10 @@ module.exports = function grade(output) {
     const found = new RegExp(check.pattern, 'i').test(turn.answerText);
     return check.kind === 'matches' ? found : !found;
   });
-  const score = passed.length / scenario.checks.length;
-  if (score < 1) {
+  const score = scenario.checks.length
+    ? passed.length / scenario.checks.length
+    : Number(review?.pass ?? !scenario.review);
+  if (passed.length < scenario.checks.length) {
     const missed = scenario.checks.filter(check => !passed.includes(check)).map(check => check.label);
     return { pass: false, score, reason: `FAIL: ${missed.join('; ')}` };
   }
