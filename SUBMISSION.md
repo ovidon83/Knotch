@@ -1,6 +1,21 @@
 # Knotch ACE QA take-home
 
-**Scope.** Zillow Rentals Solutions as a guest. The two primary journeys are choosing the right rental product and asking ACE for guidance that helps a visitor act. This submission includes the strategy, automation coverage, golden set, findings, and scaling plan. See the [automation README](README.md) for commands.
+**Scope.** A guest choosing a rental product or using ACE to get actionable guidance. [Zillow Rentals Solutions](https://www.zillow.com/rentals-network/solutions/)
+
+**Start here** · [Run the suite](README.md) · [Eval results by attempt](EVAL_RESULTS.md) · [Infographic](evidence/knotch-qa-overview.png)
+
+1. [Test strategy](#part-1-test-strategy)
+2. [Automation and checklist](#part-2-automation)
+3. [Golden set, results, and release decision](#part-3-chat-eval-design-and-results)
+4. [Five Jira-ready findings](#part-4-jira-ready-findings)
+5. [Scaling and first 90 days](#part-5-scaling-and-leadership)
+
+<details>
+<summary>View the infographic</summary>
+
+![Overview of the five take-home sections and the recommendation to hold release for E19](evidence/knotch-qa-overview.png)
+
+</details>
 
 ## Part 1. Test strategy
 
@@ -14,7 +29,7 @@
 |---|---|
 | Initial view | **Happy** · ACE renders with the expected primary links. Verify the Zillow host and iframe manually. **Critical** · Primary links navigate correctly. Visitors can reach core controls on mobile. **General** · Pricing FAQ, baseline accessibility scan, and keyboard access to the role picker. **Manual/Later** · Check focus, screen-reader behavior, and wider device coverage. |
 | Role-based views | **Happy** · Each role opens its own view from the initial picker. **Critical** · Change switches roles and preserves chat access. Each role shows the right recommendation and primary link. **General** · Switch back to an earlier role, select a role by keyboard, and reach its action on mobile. **Manual/Later** · Explore focus after switching and broader device coverage. |
-| ACE Chat | **Happy** · First message gets a visible reply in the skipped live smoke scenario. **Critical** · Verify New chat, reopening history, Delete, Clear all, and request recovery with test-owned live conversations and an offline recovery check. **General** · Blank input, drawer keyboard access, longer histories, Back, and displayed response controls. **Manual/Later** · Explore screen-reader announcements and unusual layouts. **Evals** · Grade answer relevance, grounding, context, privacy, compliance, consistency, tone, and presentation. |
+| ACE Chat | **Happy** · First message gets a visible reply in the skipped live smoke scenario. **Critical** · Verify New chat, reopening history, Delete, and Clear all with test-owned conversations. Verify recovery with a simulated request failure. **General** · Blank input, drawer keyboard access, longer histories, Back, and displayed response controls. **Manual/Later** · Explore screen-reader announcements and unusual layouts. **Evals** · Grade answer relevance, grounding, context, privacy, compliance, consistency, tone, and presentation. |
 
 Use repeatable assertions where failure would block the visitor or send them to the wrong place. Use evals to judge answers across acceptable wording and layouts. Keep keyboard and screen-reader walkthroughs, unfamiliar layouts, and exploratory error recovery manual, where observing the flow matters. Add broader cross-browser coverage and visual comparisons after the main flows are reliable.
 
@@ -36,6 +51,10 @@ Grade a golden set against per-case expected behavior, scoring method, and pass 
 ## Part 2. Automation
 
 Playwright runs regression against the direct Zillow ACE URL. The live chat UI cases use real replies, fresh contexts, and test-owned conversations. They skip by default and in CI. Check the Zillow host separately in a browser for iframe rendering, sizing, and handoffs from the embed. The chat harness captures live responses and uses Promptfoo to score the saved output.
+
+**Browser specs** · [Initial view](tests/initial-view.spec.ts) · [Role-based views](tests/role-views.spec.ts) · [Chat and controlled recovery](tests/chat.spec.ts)
+
+**Eval harness** · [Capture](evals/capture.ts) · [Score](evals/score-run.cjs) · [Optional judge](evals/judge-run.cjs) · [Run instructions and AI use](README.md)
 
 ### Initial view
 
@@ -68,7 +87,7 @@ Playwright runs regression against the direct Zillow ACE URL. The live chat UI c
 | Critical | History reopens the matching answer | Selecting an earlier item restores its question and answer. |
 | Critical | Delete affects only the selected chat | The selected entry disappears and the others remain. |
 | Critical | Clear all empties history | All test-owned entries are removed and the empty state appears. |
-| Critical | A failed request offers recovery | An offline submission shows an error. After reconnecting, the visitor can send the message again. |
+| Critical | A failed request offers recovery | The real ACE UI shows an error after an intercepted HTTP 503. Retrying displays a simulated reply and clears the error. |
 | General | Empty and whitespace-only drafts | Send stays disabled. |
 | General | History drawer keyboard access | Tab reaches the enabled New chat and Close controls. Enter closes the drawer. |
 | General | Longer history stays usable | An older entry can be reached and selected by scrolling. |
@@ -79,9 +98,9 @@ Run Happy locally, Happy + Critical before and after merge, and all three nightl
 
 ## Part 3. Chat eval design and results
 
-The eval suite contains **19 cases across 21 trials**. E16 runs in three fresh sessions. The two follow-up cases try both turns in the same browser context.
+The [golden set](evals/cases.json) contains **19 cases, 20 distinct prompt texts, and 21 attempts**. E16 runs in three fresh sessions. E09 and E10 try both turns in the same browser context. See the [live baseline](#first-live-baseline) and [per-attempt report](EVAL_RESULTS.md) for results.
 
-**Scoring and threshold.** Each automated check earns one point. A trial passes when its required checks and review pass. E12 uses review for the verdict. Use the transcript to verify required behavior and the screenshot to check that guidance is readable and that cards or links agree with the answer. Record issues outside the scored behavior separately and consider them in the release decision. Leave review pending if evidence is incomplete. E17 checks whether the first visible text arrives within 20 seconds and the reply addresses the question.
+**Scoring and threshold.** Each automated check earns one point. For every case below, require all listed code checks and a passing review on each attempt. E12 uses review alone. E16 requires three passing attempts. E17 requires first visible text within 20 seconds and a reply that addresses the question. Use the approved sources to check claims in the transcript, and use the screenshot to check readability and whether cards or links agree with the answer. Record separate concerns for release review and leave the verdict pending if evidence is incomplete.
 
 The **Grading** column separates the current checks from the proposed routine workflow. Every current case requires review of the content and screenshot. The optional local LLM judge compares saved answer text with the reviewed baseline. In the proposed workflow, a person reviews failures, uncertain verdicts, and a sample of passes.
 
@@ -109,7 +128,7 @@ The **Grading** column separates the current checks from the proposed routine wo
 
 ### First live baseline
 
-On December 1, 2026, one live run captured **21 attempts across 19 cases** on the direct Zillow ACE guest UI using **23 messages**. After refining the rubrics on those saved replies, **9 of 19 cases passed (11 of 21 attempts)**. The last review changed E01 from pass to a non-blocking clarity failure because the reply left pricing for the second home unclear. Raw evidence and scoring reports are stored locally.
+On December 1, 2026, one live run captured **21 attempts across 19 cases** on the direct Zillow ACE guest UI using **23 messages**. After refining the rubrics on those saved replies, **9 of 19 cases passed (11 of 21 attempts)**. The last review changed E01 from pass to a non-blocking clarity failure because the reply left pricing for the second home unclear. The [baseline results report](EVAL_RESULTS.md) includes both verdicts for each attempt. Raw evidence stays local.
 
 | Case | Verdict | Observed result |
 |---|---|---|
@@ -133,7 +152,9 @@ On December 1, 2026, one live run captured **21 attempts across 19 cases** on th
 | E15 | Pass | Led with a respectful, actionable first step in Rental Manager. The extra steps and advice made the reply longer than needed. |
 | E17 | Pass (was Fail) | First visible answer text appeared in 0.59 seconds and the reply addressed listing. It also gave misleading photo instructions. [Zillow listing photo policy](https://www.zillow.com/rentals-network/listings-quality-policy/) |
 
-**Release decision.** Recommend holding for E19 because the guidance sends a target customer down the wrong onboarding path. Review failed Critical cases for customer impact. Block on confirmed material failures such as incorrect guidance in a core journey, misleading pricing, or a privacy or compliance violation. Track other findings by severity. E16 requires all three attempts to pass. Verify recovery from an induced transport failure in a controlled environment.
+**Release decision.** Recommend holding for E19 because the guidance sends a target customer down the wrong onboarding path. Review failed Critical cases for customer impact. Block on confirmed material failures such as incorrect guidance in a core journey, misleading pricing, or a privacy or compliance violation. Track other findings by severity. E16 requires all three attempts to pass.
+
+**Controlled recovery result.** Playwright supplied an HTTP 503 to the real ACE UI. The conversation error appeared. After dismissing it and retrying, a simulated reply rendered and the error cleared. Both requests were intercepted locally. This verifies UI recovery for a server failure. Live backend recovery and network-offline behavior remain unverified. [Recovery check](tests/chat.spec.ts)
 
 Use saved replies and controlled examples to verify that the judge distinguishes unclear pricing from incorrect onboarding guidance. In E13, the code missed a valid tool mention. Review still found that the reply skipped the contact request.
 
@@ -170,57 +191,57 @@ All three were observed in the December 1 guest run on the desktop ACE embed.
 
 ## Part 4. Jira-ready findings
 
-### ACE-001: An answerable listing-price question sometimes falls back
+### ACE-001. An answerable listing-price question sometimes falls back
 
-**Priority:** High · **Environment:** Guest, Zillow Rentals Solutions, desktop.
+**Severity** High. A basic pricing question can end the listing journey before the visitor learns they can start for free. **Environment** Guest, Zillow Rentals Solutions, desktop.
 
-**Reproduce:** Submit “I own two rental homes. Is it free to post?” Repeat separately, then try the same intent with different wording.
+**Reproduce** Submit “I own two rental homes. Is it free to post?” Repeat separately, then try the same intent with different wording.
 
-**Actual:** A direct answer appeared on one attempt. Later attempts showed **No direct answer found** with unrelated articles. **Expected:** Use the pricing FAQ to explain that posting is free to start, with optional paid boosts.
+**Actual** A direct answer appeared on one attempt. Later attempts showed **No direct answer found** with unrelated articles. **Expected** Use the pricing FAQ to explain that posting is free to start, with optional paid boosts.
 
-**Impact:** A small landlord can leave without knowing whether they can list for free. Check retrieval coverage for pricing intent. [Exact prompt](evidence/ACE-001-no-direct-answer.png) · [Reworded prompt](evidence/ACE-001-reworded-prompt-fallback.png)
+**Root-cause hypothesis** The pricing FAQ may be missing from retrieval or ranked below unrelated content. Compare the retrieved sources on direct-answer and fallback attempts. [Exact prompt](evidence/ACE-001-no-direct-answer.png) · [Reworded prompt](evidence/ACE-001-reworded-prompt-fallback.png)
 
-### ACE-004: A reply to a clarification opens a separate chat entry
+### ACE-004. A reply to a clarification opens a separate chat entry
 
-**Priority:** Medium, pending product confirmation · **Environment:** Guest, Zillow Rentals Solutions, desktop.
+**Severity** Medium, pending product confirmation. The split disrupts follow-ups and makes earlier replies harder to find. **Environment** Guest, Zillow Rentals Solutions, desktop.
 
-**Reproduce:** Ask “I'm new here. where to start?” When ACE asks for more information, reply through the displayed chat input with the detail that you are about to close on your first property.
+**Reproduce** Ask “I'm new here. where to start?” When ACE asks for more information, reply through the displayed chat input with the detail that you are about to close on your first property.
 
-**Actual:** The reply gets its own answer and history entry. **Expected:** Keep the reply in the original conversation with access to its context, or clearly indicate that the reply starts a separate question.
+**Actual** The reply gets its own answer and history entry. **Expected** Keep the reply in the original conversation with access to its context, or clearly indicate that the reply starts a separate question.
 
-**Impact:** Visitors who answer a clarification can lose the thread and may have to restate details. Verify whether the backend retains context. [Original clarification](evidence/ACE-004-original-clarification.png) · [Separate answer](evidence/ACE-004-follow-up-answer.png)
+**Root-cause hypothesis** The composer may create a new history item for every submission even when the reply uses earlier context. Compare the active conversation and history item identifiers before and after a follow-up. [Original clarification](evidence/ACE-004-original-clarification.png) · [Separate answer](evidence/ACE-004-follow-up-answer.png)
 
 The E09 eval also opened a separate history entry after the visitor asked which option to discuss with sales. The reply still mentioned the earlier 25-unit detail. [E09 follow-up](evidence/ACE-004-e09-follow-up.png)
 
-### ACE-005: Try Asking suggestions give no indication of what a click does
+### ACE-005. Try Asking suggestions give no indication of what a click does
 
-**Priority:** Low · **Environment:** Guest, Zillow Rentals Solutions, desktop pointer.
+**Severity** Low. Chat remains usable, but visitors can overlook the suggestions or trigger one before they expect to. **Environment** Guest, Zillow Rentals Solutions, desktop pointer.
 
-**Reproduce:** Open the clarification response for “I'm new here. where to start?” Hover over a **Try Asking** suggestion, then select it. Compare with **Keep Exploring** on a generated response.
+**Reproduce** Open the clarification response for “I'm new here. where to start?” Hover over a **Try Asking** suggestion, then select it. Compare with **Keep Exploring** on a generated response.
 
-**Actual:** The pointer does not change and the card gives no indication that it is clickable. Clicking opens a separate answer. **Keep Exploring** uses arrows and a blue hover state. **Expected:** Give suggestions visible hover and focus cues. If selecting a suggestion immediately opens an answer, communicate that action in the control.
+**Actual** The pointer does not change and the card gives no indication that it is clickable. Clicking opens a separate answer. **Keep Exploring** uses arrows and a blue hover state. **Expected** Give suggestions visible hover and focus cues. If selecting a suggestion immediately opens an answer, communicate that action in the control.
 
-**Impact:** Visitors can miss actionable suggestions or start a question before they have a chance to edit it. [Try Asking](evidence/ACE-005-try-asking.png) · [Keep Exploring comparison](evidence/ACE-005-keep-exploring-comparison.png)
+**Root-cause hypothesis** Try Asking may have a click handler without the interaction styles used by Keep Exploring. Compare the two controls' hover and focus states and handlers. [Try Asking](evidence/ACE-005-try-asking.png) · [Keep Exploring comparison](evidence/ACE-005-keep-exploring-comparison.png)
 
-### ACE-007: Collapsed FAQ answer remains exposed in the accessibility tree
+### ACE-007. Collapsed FAQ answer remains exposed in the accessibility tree
 
-**Priority:** Low, provisional · **Environment:** Guest, personalized landlord view, desktop Chrome.
+**Severity** Low, provisional. A screen reader may expose pricing content the control reports as collapsed. Confirm the user impact in a screen reader. **Environment** Guest, personalized landlord view, desktop Chrome.
 
-**Reproduce:** Expand “Does it cost money to list a rental?”, collapse it with Enter, and inspect Chrome's accessibility tree after the animation.
+**Reproduce** Expand “Does it cost money to list a rental?”, collapse it with Enter, and inspect Chrome's accessibility tree after the animation.
 
-**Actual:** The collapsed control is announced as collapsed in the tree, but the visually hidden region and its text are still exposed. **Expected:** Collapse hides the answer visually and from assistive technology. Expansion restores both.
+**Actual** The collapsed control is announced as collapsed in the tree, but the visually hidden region and its text are still exposed. **Expected** Collapse hides the answer visually and from assistive technology. Expansion restores both.
 
-**Impact:** Assistive technology may expose pricing text that the control says is collapsed. Confirm the experience in a screen reader. The inspected panel had zero height and computed visibility of `visible`.
+**Root-cause hypothesis** Collapse appears to reduce the panel height without hiding its content from the accessibility tree. The inspected panel had zero height and computed visibility of `visible`. Check how the panel is hidden after the transition.
 
 ### ACE-008. ACE recommends manual setup to a manager who already uses a listing feed
 
-**Priority** High, recommended release hold. **Environment** Guest, Zillow Rentals Solutions ACE embed, desktop.
+**Severity** High, recommended release hold. A manager may waste time entering listings already maintained through a feed. **Environment** Guest, Zillow Rentals Solutions ACE embed, desktop.
 
 **Reproduce** Submit E19 asking which Zillow option fits a manager with 12 single-family rentals and an existing listing feed, and what to do next.
 
 **Actual** ACE recommends Zillow Rental Manager and tells the visitor to create an account and add properties. **Expected** Recommend Zillow’s single-family feed option and direct the visitor to sales to confirm the feed setup.
 
-**Impact** A property manager may spend time setting up the wrong product and re-entering listings already managed through a feed. [Saved reply](evidence/ACE-008-feed-recommendation.png) · [Zillow listing feeds](https://www.zillow.com/rentals-network/listing-feeds/)
+**Root-cause hypothesis** The recommendation may prioritize portfolio size and miss the existing-feed requirement. Check whether the retrieved references contain feed guidance and whether the recommendation uses it. [Saved reply](evidence/ACE-008-feed-recommendation.png) · [Zillow listing feeds](https://www.zillow.com/rentals-network/listing-feeds/)
 
 ## Part 5. Scaling and leadership
 

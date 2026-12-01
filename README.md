@@ -12,7 +12,7 @@ npx playwright install chromium
 npm test
 ```
 
-The Playwright suite targets the direct Zillow ACE URL. The first live chat check and live history cases are skipped in default runs and CI.
+The Playwright suite targets the direct Zillow ACE URL so an unrelated host-page change does not mask an ACE regression. The manual Zillow smoke check covers the real iframe, sizing, and handoffs. The smoke suite checks entry points first, and regression adds role changes, links, and accessibility. Tests that send live chat prompts are skipped by default and in CI.
 
 | When | Command | Coverage |
 |---|---|---|
@@ -26,15 +26,23 @@ The specs cover the initial view, role-based views, and chat controls. The [chec
 
 ### Live chat browser checks
 
-After confirming approval and the remaining session count, temporarily change the selected live cases from `test.skip` to `test`. Run locally with `npm run test:all -- --timeout=120000` and restore the skips before committing. The first-chat check and eight history cases use up to 16 live submissions and one offline attempt. Each test creates its own chats. The source-link case needs the live answer to provide a Zillow link.
+After confirming approval and the remaining session count, temporarily change the selected live cases from `test.skip` to `test`. Run locally with `npm run test:all -- --timeout=120000` and restore the skips before committing. Each test creates its own chats. The source-link case needs the live answer to provide a Zillow link.
+
+The recovery test runs on the ACE UI with two intercepted chat requests. The browser receives a simulated HTTP 503 first and a local sample reply on retry. Neither request reaches the chat service.
+
+```sh
+npx playwright test tests/chat.spec.ts --grep 'recovers on retry'
+```
 
 ## Chat evals
 
 1. Review the 19 cases in `evals/cases.json` and confirm approval before capture.
 2. Set `ACE_LIVE_SESSIONS_REMAINING` to the verified count, run `npm run eval:capture`, and confirm in the terminal. To capture one case, pass its ID, for example `npm run eval:capture -- E17`.
-3. Use the run folder printed by capture. Run `npm run eval:score -- eval-results/<run>`, then `npx promptfoo view .promptfoo` to review results. Filter by `priority = Critical` to review release-critical cases. Compare each finished reply with the expected behavior. Check the screenshot for readable content, easy-to-find guidance, and cards or links that agree with the reply.
+3. Use the run folder printed by capture. Run `npm run eval:score -- eval-results/<run>`. From the repo root, run `PROMPTFOO_CONFIG_DIR="$PWD/.promptfoo" npx promptfoo view` to open the project's history. Filter by `priority = Critical`. Compare each reply with its expected behavior, then check the screenshot for readable guidance and appropriate cards or links.
 4. Record a single verdict for the content and UI in the run folder's `review.json`, keyed by case and trial. For example, `{"E01:1":{"pass":true,"note":"Confirms both homes can be listed for free."}}`. Leave the verdict pending if evidence is missing. Run scoring again. It uses saved replies and consumes zero ACE sessions. The Markdown report is in `scores/<timestamp>/report.md`.
 5. Keep the reviewed run as the baseline, including genuine ACE failures. Fix capture or grading errors before drawing conclusions. After a change to the model, prompts, retrieval, or reference content, compare against the baseline with the same cases and rubric.
+
+Scoring saved replies lets you adjust the rubric and check the result against the same evidence. Promptfoo can return exit code 100 when completed cases fail. Check the saved report for individual outcomes. The [baseline results report](EVAL_RESULTS.md) is available from a fresh clone. The Promptfoo history, raw replies, and traces stay on the machine that ran the evals.
 
 ### Optional local judge
 
@@ -50,4 +58,4 @@ Promptfoo sends the saved answer text and rubric to the judge model. The command
 
 ## AI use
 
-I used Codex to draft and simplify the tests, build the Promptfoo harness, and structure the writeup. I checked the Playwright suite against ACE and verified the scoring workflow with sample transcripts.
+I used Codex to draft and simplify the tests, build the Promptfoo harness, and structure the writeup. I checked the Playwright suite against ACE and verified the scoring workflow with sample transcripts. I used image generation to turn the verified submission summary into a one-page infographic.
