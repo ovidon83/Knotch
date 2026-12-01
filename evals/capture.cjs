@@ -8,7 +8,7 @@ async function main() {
   const [requestedId, ...extra] = process.argv.slice(2);
   const cases = JSON.parse(readFileSync(join(__dirname, 'cases.json'), 'utf8'));
   if (extra.length || (requestedId && !cases.some(item => item.id === requestedId))) {
-    throw new Error('Pass one case ID (for example E01), or omit it to run the whole set.');
+    throw new Error('Pass a case ID (for example E01), or omit it to run the whole set.');
   }
   if (process.env.CI || !process.stdin.isTTY || !process.stdout.isTTY) {
     throw new Error('Live capture requires explicit approval in a local terminal.');

@@ -23,7 +23,10 @@ function main() {
         throw new Error(`Review ${key} needs a boolean pass and a short note.`);
       }
       tests.push({
-        description: key,
+        description: `${key} · ${scenario.category}`,
+        metadata: {
+          priority: scenario.critical ? 'Critical' : 'Standard',
+        },
         vars: { capture: JSON.stringify({ scenario, capture: captureByKey.get(key), review }) },
         assert: [{ type: 'javascript', value: `file://${join(__dirname, 'grade.cjs')}` }],
       });

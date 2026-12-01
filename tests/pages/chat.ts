@@ -91,24 +91,28 @@ export class Chat {
     await this.sendButton.click();
     await expect(this.question(prompt)).toBeVisible({ timeout: 40_000 });
 
-    let answerText = '';
-    await expect.poll(async () => {
-      answerText = (await this.readReply(prompt)).trim();
-      return answerText;
-    }, { timeout: 10_000, message: 'Visible answer content follows the submitted question' }).not.toBe('');
+    await expect.poll(() => this.readReply(prompt), {
+      timeout: 40_000, message: 'Answer text appears after the submitted question',
+    }).not.toBe('');
+    const elapsedMs = Math.round(performance.now() - started);
+
+    await expect(this.stopGenerating).toBeHidden({ timeout: 40_000 });
+    const answerText = await this.readReply(prompt);
+    expect(answerText, 'The finished reply has visible content').not.toBe('');
     expect(answerText, 'ACE returns a reply rather than a technical error')
       .not.toMatch(/^(?:error(?:[:.!]|$)|something went wrong\b|an (?:unexpected )?error occurred\b|failed to (?:load|generate)\b)/i);
-    return { prompt, answerText, elapsedMs: Math.round(performance.now() - started) };
+    return { prompt, answerText, elapsedMs };
   }
 
   readReply(prompt: string) {
     return this.question(prompt).evaluate(node => {
+      const loading = /^(Understanding your question|Finding sources|Composing your answer)(?:\.{3}|…)?$/i;
       const answerText = (start: Element | null): string => {
         const parts: string[] = [];
         for (let item = start; item; item = item.nextElementSibling) {
-          if (item instanceof HTMLElement && item.innerText.trim()) parts.push(item.innerText.trim());
+          if (item instanceof HTMLElement && item.getClientRects().length) parts.push(item.innerText);
         }
-        return parts.join('\n');
+        return parts.join('\n').split('\n').filter(line => !loading.test(line.trim())).join('\n').trim();
       };
       return answerText(node.nextElementSibling) || answerText(node.parentElement?.nextElementSibling ?? null);
     });
