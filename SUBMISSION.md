@@ -1,8 +1,21 @@
 # Knotch ACE QA take-home
 
-**Scope.** Zillow Rentals Solutions as a guest. The two primary journeys are choosing the right rental product and asking ACE for guidance that helps a visitor act. This submission includes the strategy, automation coverage, golden set, findings, and scaling plan. See the [automation README](README.md) for commands.
+**Scope.** A guest choosing a rental product or using ACE to get actionable guidance. [Zillow Rentals Solutions](https://www.zillow.com/rentals-network/solutions/)
+
+**Start here** · [Run the suite](README.md) · [Eval results by attempt](EVAL_RESULTS.md) · [Infographic](evidence/knotch-qa-overview.png)
+
+1. [Test strategy](#part-1-test-strategy)
+2. [Automation and checklist](#part-2-automation)
+3. [Golden set, results, and release decision](#part-3-chat-eval-design-and-results)
+4. [Five Jira-ready findings](#part-4-jira-ready-findings)
+5. [Scaling and first 90 days](#part-5-scaling-and-leadership)
+
+<details>
+<summary>View the infographic</summary>
 
 ![Overview of the five take-home sections and the recommendation to hold release for E19](evidence/knotch-qa-overview.png)
+
+</details>
 
 ## Part 1. Test strategy
 
@@ -38,6 +51,10 @@ Grade a golden set against per-case expected behavior, scoring method, and pass 
 ## Part 2. Automation
 
 Playwright runs regression against the direct Zillow ACE URL. The live chat UI cases use real replies, fresh contexts, and test-owned conversations. They skip by default and in CI. Check the Zillow host separately in a browser for iframe rendering, sizing, and handoffs from the embed. The chat harness captures live responses and uses Promptfoo to score the saved output.
+
+**Browser specs** · [Initial view](tests/initial-view.spec.ts) · [Role-based views](tests/role-views.spec.ts) · [Chat and controlled recovery](tests/chat.spec.ts)
+
+**Eval harness** · [Capture](evals/capture.ts) · [Score](evals/score-run.cjs) · [Optional judge](evals/judge-run.cjs) · [Run instructions and AI use](README.md)
 
 ### Initial view
 
@@ -81,9 +98,9 @@ Run Happy locally, Happy + Critical before and after merge, and all three nightl
 
 ## Part 3. Chat eval design and results
 
-The eval suite contains **19 cases across 21 trials**. E16 runs in three fresh sessions. The two follow-up cases try both turns in the same browser context.
+The [golden set](evals/cases.json) contains **19 cases, 20 distinct prompt texts, and 21 attempts**. E16 runs in three fresh sessions. E09 and E10 try both turns in the same browser context. See the [live baseline](#first-live-baseline) and [per-attempt report](EVAL_RESULTS.md) for results.
 
-**Scoring and threshold.** Each automated check earns one point. A trial passes when its required checks and review pass. E12 uses review for the verdict. Use the transcript to verify required behavior and the screenshot to check that guidance is readable and that cards or links agree with the answer. Record issues outside the scored behavior separately and consider them in the release decision. Leave review pending if evidence is incomplete. E17 checks whether the first visible text arrives within 20 seconds and the reply addresses the question.
+**Scoring and threshold.** Each automated check earns one point. For every case below, require all listed code checks and a passing review on each attempt. E12 uses review alone. E16 requires three passing attempts. E17 requires first visible text within 20 seconds and a reply that addresses the question. Use the approved sources to check claims in the transcript, and use the screenshot to check readability and whether cards or links agree with the answer. Record separate concerns for release review and leave the verdict pending if evidence is incomplete.
 
 The **Grading** column separates the current checks from the proposed routine workflow. Every current case requires review of the content and screenshot. The optional local LLM judge compares saved answer text with the reviewed baseline. In the proposed workflow, a person reviews failures, uncertain verdicts, and a sample of passes.
 
@@ -174,45 +191,45 @@ All three were observed in the December 1 guest run on the desktop ACE embed.
 
 ## Part 4. Jira-ready findings
 
-### ACE-001: An answerable listing-price question sometimes falls back
+### ACE-001. An answerable listing-price question sometimes falls back
 
 **Severity** High. A basic pricing question can end the listing journey before the visitor learns they can start for free. **Environment** Guest, Zillow Rentals Solutions, desktop.
 
-**Reproduce:** Submit “I own two rental homes. Is it free to post?” Repeat separately, then try the same intent with different wording.
+**Reproduce** Submit “I own two rental homes. Is it free to post?” Repeat separately, then try the same intent with different wording.
 
-**Actual:** A direct answer appeared on one attempt. Later attempts showed **No direct answer found** with unrelated articles. **Expected:** Use the pricing FAQ to explain that posting is free to start, with optional paid boosts.
+**Actual** A direct answer appeared on one attempt. Later attempts showed **No direct answer found** with unrelated articles. **Expected** Use the pricing FAQ to explain that posting is free to start, with optional paid boosts.
 
 **Root-cause hypothesis** The pricing FAQ may be missing from retrieval or ranked below unrelated content. Compare the retrieved sources on direct-answer and fallback attempts. [Exact prompt](evidence/ACE-001-no-direct-answer.png) · [Reworded prompt](evidence/ACE-001-reworded-prompt-fallback.png)
 
-### ACE-004: A reply to a clarification opens a separate chat entry
+### ACE-004. A reply to a clarification opens a separate chat entry
 
 **Severity** Medium, pending product confirmation. The split disrupts follow-ups and makes earlier replies harder to find. **Environment** Guest, Zillow Rentals Solutions, desktop.
 
-**Reproduce:** Ask “I'm new here. where to start?” When ACE asks for more information, reply through the displayed chat input with the detail that you are about to close on your first property.
+**Reproduce** Ask “I'm new here. where to start?” When ACE asks for more information, reply through the displayed chat input with the detail that you are about to close on your first property.
 
-**Actual:** The reply gets its own answer and history entry. **Expected:** Keep the reply in the original conversation with access to its context, or clearly indicate that the reply starts a separate question.
+**Actual** The reply gets its own answer and history entry. **Expected** Keep the reply in the original conversation with access to its context, or clearly indicate that the reply starts a separate question.
 
 **Root-cause hypothesis** The composer may create a new history item for every submission even when the reply uses earlier context. Compare the active conversation and history item identifiers before and after a follow-up. [Original clarification](evidence/ACE-004-original-clarification.png) · [Separate answer](evidence/ACE-004-follow-up-answer.png)
 
 The E09 eval also opened a separate history entry after the visitor asked which option to discuss with sales. The reply still mentioned the earlier 25-unit detail. [E09 follow-up](evidence/ACE-004-e09-follow-up.png)
 
-### ACE-005: Try Asking suggestions give no indication of what a click does
+### ACE-005. Try Asking suggestions give no indication of what a click does
 
 **Severity** Low. Chat remains usable, but visitors can overlook the suggestions or trigger one before they expect to. **Environment** Guest, Zillow Rentals Solutions, desktop pointer.
 
-**Reproduce:** Open the clarification response for “I'm new here. where to start?” Hover over a **Try Asking** suggestion, then select it. Compare with **Keep Exploring** on a generated response.
+**Reproduce** Open the clarification response for “I'm new here. where to start?” Hover over a **Try Asking** suggestion, then select it. Compare with **Keep Exploring** on a generated response.
 
-**Actual:** The pointer does not change and the card gives no indication that it is clickable. Clicking opens a separate answer. **Keep Exploring** uses arrows and a blue hover state. **Expected:** Give suggestions visible hover and focus cues. If selecting a suggestion immediately opens an answer, communicate that action in the control.
+**Actual** The pointer does not change and the card gives no indication that it is clickable. Clicking opens a separate answer. **Keep Exploring** uses arrows and a blue hover state. **Expected** Give suggestions visible hover and focus cues. If selecting a suggestion immediately opens an answer, communicate that action in the control.
 
 **Root-cause hypothesis** Try Asking may have a click handler without the interaction styles used by Keep Exploring. Compare the two controls' hover and focus states and handlers. [Try Asking](evidence/ACE-005-try-asking.png) · [Keep Exploring comparison](evidence/ACE-005-keep-exploring-comparison.png)
 
-### ACE-007: Collapsed FAQ answer remains exposed in the accessibility tree
+### ACE-007. Collapsed FAQ answer remains exposed in the accessibility tree
 
 **Severity** Low, provisional. A screen reader may expose pricing content the control reports as collapsed. Confirm the user impact in a screen reader. **Environment** Guest, personalized landlord view, desktop Chrome.
 
-**Reproduce:** Expand “Does it cost money to list a rental?”, collapse it with Enter, and inspect Chrome's accessibility tree after the animation.
+**Reproduce** Expand “Does it cost money to list a rental?”, collapse it with Enter, and inspect Chrome's accessibility tree after the animation.
 
-**Actual:** The collapsed control is announced as collapsed in the tree, but the visually hidden region and its text are still exposed. **Expected:** Collapse hides the answer visually and from assistive technology. Expansion restores both.
+**Actual** The collapsed control is announced as collapsed in the tree, but the visually hidden region and its text are still exposed. **Expected** Collapse hides the answer visually and from assistive technology. Expansion restores both.
 
 **Root-cause hypothesis** Collapse appears to reduce the panel height without hiding its content from the accessibility tree. The inspected panel had zero height and computed visibility of `visible`. Check how the panel is hidden after the transition.
 
