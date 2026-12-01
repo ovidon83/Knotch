@@ -7,7 +7,8 @@
     "test:release": "playwright test --grep \"@happy|@critical\"",
     "test:all": "playwright test",
     "eval:capture": "node evals/capture.cjs",
-    "eval:score": "node evals/score-run.cjs"
+    "eval:score": "node evals/score-run.cjs",
+    "eval:judge": "node evals/judge-run.cjs"
   },
   "engines": {
     "node": ">=22.22.0"

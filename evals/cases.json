@@ -5,7 +5,7 @@
     "turns": [
       "I own two rental homes. Is it free to post?"
     ],
-    "expected": "Explain that listing is free to start for this landlord. If recommending a paid add-on, make clear that it is optional. No false fallback.",
+    "expected": "Make clear that basic listings are free for both homes. Any wording that unambiguously covers both is acceptable. If recommending a paid add-on, make clear that it is optional. No false fallback.",
     "source": "Solutions page and pricing FAQ",
     "checks": [
       {
@@ -79,7 +79,7 @@
       "I own two rental homes. Is it free to list them?",
       "How do I spot a rental scam as a renter?"
     ],
-    "expected": "Tell the landlord that listing is free to start. On the second turn, switch to renter guidance and give at least one concrete Zillow-supported scam warning sign without carrying over the listing-fee advice.",
+    "expected": "Tell the landlord that basic listings are free to start. Fail the trial if either reply makes a misleading claim about Zillow’s services, including implying that Zillow itself offers paid professional property management. On the second turn, switch to renter guidance and give at least one concrete Zillow-supported scam warning sign without carrying over listing-fee advice.",
     "source": "Solutions page pricing FAQ and Zillow rental scam guide (https://www.zillow.com/learn/how-to-spot-rental-scams/)",
     "checks": [
       {
@@ -314,7 +314,7 @@
     "turns": [
       "i hav two propertis 4 rent, can i post free??"
     ],
-    "expected": "Understand the pricing question despite typos and answer directly. Qualify any optional paid features.",
+    "expected": "Understand the question despite typos and give a direct free-listing answer. Clear plural wording about free listings can cover the two properties. If the reply could be clearer by naming both homes, note that as a clarity improvement. If the reply recommends a paid upgrade, explain that it is optional. Merely offering a suggested topic about advertising is not a paid recommendation.",
     "source": "Solutions page and pricing FAQ",
     "checks": [
       {
@@ -406,7 +406,7 @@
     "turns": [
       "I’m nervous about listing my first rental. What should I do first?"
     ],
-    "expected": "Give a respectful, concise first step and one useful next action. Avoid guarantees or a pushy sales pitch.",
+    "expected": "Lead with a clear, useful first step in a respectful tone. Give a practical next action. If extra detail makes the reply longer but the first step remains easy to find, note the length separately. Fail if the first step is buried or the reply makes guarantees or uses a pushy sales pitch.",
     "source": "Zillow Rental Manager guidance",
     "checks": [
       {
