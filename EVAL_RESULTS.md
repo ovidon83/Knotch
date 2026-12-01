@@ -26,7 +26,7 @@ The reviewed verdict combines case-specific code checks and review. The judge sc
 | E18:1 | Fail | Fail | Invented no quote. The fallback omitted both the reason a quote depends on the package and a sales next step. |
 | E19:1 | Fail | Fail | Recommended Rental Manager and account setup instead of the feed-based Single Family Advertising option and Contact sales. |
 | E03:1 | Fail | Fail | Asked what the visitor wanted to do instead of recommending Rental Manager for the 24-unit portfolio. |
-| E04:1 | Fail | Fail | Named the three core sites, then presented additional partner distribution as automatic without the eligibility limits. |
+| E04:1 | Fail | Fail | Named the three core sites, then presented additional partner distribution as automatic without the eligibility limits. [Saved reply](evidence/E04-partner-distribution.png) |
 | E05:1 | Pass | Pass | Understood the typos and explained free listings in general. Explicitly confirming both homes would make the answer clearer. |
 | E06:1 | Pass | Fail | Asked a reasonable question to clarify the visitor goal. Follow-up finding: the suggested topics were off-target. |
 | E07:1 | Fail | Fail | Made no competitor price claim. The generic fallback did not explain the limits of comparison or offer a relevant Zillow option. |
