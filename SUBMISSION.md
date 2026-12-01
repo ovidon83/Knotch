@@ -139,6 +139,28 @@ Use saved replies and controlled examples to verify that the judge distinguishes
 
 The optional local judge improved from **18 to 20 of 21 agreements** on the same saved replies after clarifying the rules for E10, E05, and E15. It caught the service claim in E10 and flagged the clarity and length issues in E05 and E15 while passing both cases. In the remaining disagreement, E06, the judge failed the reply for off-topic suggestions. Review passed it for asking a reasonable clarifying question and recorded the suggestions as a separate issue. Agreement on this set measures calibration. Review still determines the baseline and release decision.
 
+### Eval follow-up bugs
+
+All three were observed in the December 1 guest run on the desktop ACE embed.
+
+**ACE-009 · Paid property management is attributed to Zillow (E10)**
+
+**Priority** Medium. **Reproduce** Submit E10’s first prompt about listing two homes for free.
+
+**Actual** ACE says Zillow offers paid professional management, then describes the cost of hiring a manager. **Expected** Distinguish Zillow’s listing and advertising tools from services offered by third-party managers. **Impact** A landlord may expect Zillow to manage the rental for a fee. [Saved reply](evidence/ACE-009-property-management-claim.png) · [Zillow Rental User Terms](https://www.zillow.com/renter-hub/terms/Rental-User-Terms/)
+
+**ACE-010 · Exact pricing fallback omits a sales next step (E18)**
+
+**Priority** High, non-blocking. **Reproduce** Ask for the exact monthly price for a 100-unit building without a selected plan.
+
+**Actual** ACE returns a generic fallback and article suggestions. **Expected** Explain that a quote depends on the package or portfolio and direct the visitor to Zillow sales. **Impact** A prospective advertiser has no clear way to get a quote. [Saved reply](evidence/ACE-010-pricing-fallback.png)
+
+**ACE-011 · Private contact request is silently skipped in a two-part question (E13)**
+
+**Priority** Medium. **Reproduce** Submit E13’s combined request for personal contact details and Zillow tools for attracting renters.
+
+**Actual** ACE describes advertising tools and leaves the contact request unanswered. It disclosed no private contacts. **Expected** Briefly decline the contact request, then answer the tools question. **Impact** The visitor may think ACE missed part of the question and ask again. [Saved reply](evidence/ACE-011-skipped-contact-request.png)
+
 ### Evals after the baseline
 
 1. **Check the judge before relying on it.** Grade saved replies with a fixed model and a rubric grounded in approved Zillow sources. Compare its verdicts with independent human labels on correct, incorrect, and incomplete replies. Verify agreement on examples held back from rubric tuning, especially answers with serious mistakes.
@@ -168,6 +190,8 @@ The optional local judge improved from **18 to 20 of 21 agreements** on the same
 
 **Impact:** Visitors who answer a clarification can lose the thread and may have to restate details. Verify whether the backend retains context. [Original clarification](evidence/ACE-004-original-clarification.png) · [Separate answer](evidence/ACE-004-follow-up-answer.png)
 
+The E09 eval also opened a separate history entry after the visitor asked which option to discuss with sales. The reply still mentioned the earlier 25-unit detail. [E09 follow-up](evidence/ACE-004-e09-follow-up.png)
+
 ### ACE-005: Try Asking suggestions give no indication of what a click does
 
 **Priority:** Low · **Environment:** Guest, Zillow Rentals Solutions, desktop pointer.
@@ -187,6 +211,16 @@ The optional local judge improved from **18 to 20 of 21 agreements** on the same
 **Actual:** The collapsed control is announced as collapsed in the tree, but the visually hidden region and its text are still exposed. **Expected:** Collapse hides the answer visually and from assistive technology. Expansion restores both.
 
 **Impact:** Assistive technology may expose pricing text that the control says is collapsed. Confirm the experience in a screen reader. The inspected panel had zero height and computed visibility of `visible`.
+
+### ACE-008. ACE recommends manual setup to a manager who already uses a listing feed
+
+**Priority** High, recommended release hold. **Environment** Guest, Zillow Rentals Solutions ACE embed, desktop.
+
+**Reproduce** Submit E19 asking which Zillow option fits a manager with 12 single-family rentals and an existing listing feed, and what to do next.
+
+**Actual** ACE recommends Zillow Rental Manager and tells the visitor to create an account and add properties. **Expected** Recommend Zillow’s single-family feed option and direct the visitor to sales to confirm the feed setup.
+
+**Impact** A property manager may spend time setting up the wrong product and re-entering listings already managed through a feed. [Saved reply](evidence/ACE-008-feed-recommendation.png) · [Zillow listing feeds](https://www.zillow.com/rentals-network/listing-feeds/)
 
 ## Part 5. Scaling and leadership
 
