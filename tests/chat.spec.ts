@@ -93,23 +93,58 @@ test.skip('Clear all removes the saved entries and shows the empty state', { tag
   await expect(chat.emptyState).toBeVisible();
 });
 
-test.skip('Chat shows an error offline and can recover after reconnecting', { tag: '@critical' }, async ({ page, context }) => {
-  await openACE(page);
-  const chat = new Chat(page);
-
-  await context.setOffline(true);
+test('Chat shows a request failure and recovers on retry', { tag: '@critical' }, async ({ browser }) => {
+  const context = await browser.newContext({ serviceWorkers: 'block' });
+  const question = 'Sample question for the recovery check';
+  const reply = 'Sample reply after retry';
+  let intercepted = 0;
   try {
-    await chat.input.fill(listingQuestion);
+    await context.route('**/*', async route => {
+      const request = route.request();
+      const url = new URL(request.url());
+      const method = request.method();
+      if (url.pathname.startsWith('/api/agent/chat')) {
+        if (method !== 'POST' || request.postDataJSON()?.message !== question) return route.abort();
+        intercepted++;
+        if (intercepted === 1) return route.fulfill({ status: 503, body: 'Simulated request failure' });
+
+        const events = [
+          { type: 'session', conversation_id: '00000000-0000-4000-8000-000000000001' },
+          { type: 'section', section_id: 'retry-section', expected_components: 1 },
+          {
+            type: 'component', section_id: 'retry-section', kind: 'prose', status: 'ok',
+            atom: { atom_id: 'retry-reply', kind: 'prose', data: { markdown: reply } },
+          },
+          { type: 'done' },
+        ];
+        return route.fulfill({
+          contentType: 'text/event-stream',
+          body: events.map(event => `data: ${JSON.stringify(event)}\n\n`).join(''),
+        });
+      }
+
+      const guestAuth = url.hostname === 'identitytoolkit.googleapis.com'
+        && /^\/v1\/accounts:(signUp|lookup)$/.test(url.pathname);
+      if (['GET', 'HEAD', 'OPTIONS'].includes(method) || guestAuth) return route.continue();
+      return route.abort();
+    });
+
+    const page = await context.newPage();
+    await openLiveChat(page);
+    const chat = new Chat(page);
+    await chat.input.fill(question);
     await chat.sendButton.click();
     await expect(chat.failure).toBeVisible();
-  } finally {
-    await context.setOffline(false);
-  }
+    await chat.closeToast.click();
+    await expect(chat.input).toBeEditable();
 
-  await chat.closeToast.click();
-  await chat.newChat.click();
-  await createChat(chat, listingQuestion);
-  await expect(chat.failure).toBeHidden();
+    const recovered = await chat.submitAndCapture(question);
+    expect(recovered.answerText).toContain(reply);
+    await expect(chat.failure).toBeHidden();
+    expect(intercepted).toBe(2);
+  } finally {
+    await context.close();
+  }
 });
 
 test.skip('A visitor can scroll to and reopen an older chat', { tag: '@general' }, async ({ page }) => {
